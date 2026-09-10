@@ -1,0 +1,6 @@
+{
+  "name": "SHIHAB",
+  "description": "Full-screen hero landing page for Shihab exploring AI, technology, creativity, and the digital world.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
