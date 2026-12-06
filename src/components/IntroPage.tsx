@@ -324,34 +324,13 @@ export function IntroPage({ onEnter }: IntroPageProps) {
             </button>
           </form>
 
-          {/* 5. RECENT VISITORS SECTION */}
-          <div id="recent-visitors-section" className="mt-10 pt-6 border-t border-slate-800/80">
-            {/* Section label with futuristic horizontal rule */}
-            <div className="flex items-center gap-3 mb-4">
-              <span className="text-[11px] font-mono tracking-[0.2em] text-slate-400 uppercase font-medium">
-                RECENT VISITORS
-              </span>
-              <div className="h-[1px] flex-1 bg-gradient-to-r from-slate-800 via-cyan-900/40 to-transparent" />
-            </div>
-
-            {/* Circular Avatars Row */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              {visitors.slice(0, 9).map((visitor, idx) => (
-                <div
-                  key={`${visitor.id}-${idx}`}
-                  className="relative group cursor-default"
-                >
-                  {/* Avatar Circle containing ONLY the first letter */}
-                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-cyan-500/40 bg-slate-900/80 backdrop-blur-md flex items-center justify-center text-cyan-300 font-mono font-bold text-xs sm:text-sm shadow-[0_0_12px_rgba(6,182,212,0.15)] group-hover:border-cyan-300 group-hover:text-white group-hover:shadow-[0_0_20px_rgba(6,182,212,0.45)] group-hover:scale-110 transition-all duration-200">
-                    {visitor.initial}
-                  </div>
-
-                  {/* Clean Tooltip with Full Name */}
-                  <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 rounded-md bg-black/90 border border-cyan-500/40 text-[10px] font-mono text-cyan-200 tracking-wider whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-200 shadow-lg z-20">
-                    {visitor.name}
-                  </div>
-                </div>
-              ))}
+          {/* 5. WELCOME MESSAGE SECTION */}
+          <div id="intro-welcome-section" className="mt-10 pt-6 border-t border-slate-800/80">
+            <div className="relative overflow-hidden rounded-2xl border border-cyan-500/25 bg-slate-900/50 backdrop-blur-md px-5 py-4 text-center shadow-[0_0_24px_rgba(6,182,212,0.12)]">
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-cyan-500/5 via-sky-400/10 to-blue-500/5" />
+              <p className="relative text-sm sm:text-base font-medium tracking-wide text-cyan-100 drop-shadow-[0_0_12px_rgba(34,211,238,0.28)]">
+                Welcome to our website 🤗
+              </p>
             </div>
           </div>
 
