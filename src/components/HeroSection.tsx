@@ -15,6 +15,7 @@ import {
   Twitter,
 } from 'lucide-react';
 import { LiquidGlassButton } from './LiquidGlassButton';
+import { copyToClipboard } from '../utils/clipboardToast';
 
 interface HeroSectionProps {
   onOpenConnect?: () => void;
@@ -79,25 +80,9 @@ export function HeroSection({
     if (copyTimerRef.current) {
       clearTimeout(copyTimerRef.current);
     }
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText('hello@shihab.com');
-      } else {
-        const textarea = document.createElement('textarea');
-        textarea.value = 'hello@shihab.com';
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-      }
-      setCopied(true);
-      copyTimerRef.current = setTimeout(() => setCopied(false), 2400);
-    } catch {
-      setCopied(true);
-      copyTimerRef.current = setTimeout(() => setCopied(false), 2400);
-    }
+    await copyToClipboard('hello@shihab.com', 'hello@shihab.com');
+    setCopied(true);
+    copyTimerRef.current = setTimeout(() => setCopied(false), 2400);
   };
 
   return (

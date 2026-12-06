@@ -16,6 +16,7 @@ import {
   Copy,
 } from 'lucide-react';
 import { LiquidGlassButton } from './LiquidGlassButton';
+import { copyToClipboard } from '../utils/clipboardToast';
 
 interface ConnectPageProps {
   onBack: () => void;
@@ -149,25 +150,9 @@ export function ConnectPage({
     if (copyTimerRef.current) {
       clearTimeout(copyTimerRef.current);
     }
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText('mdshihab2481@gmail.com');
-      } else {
-        const textarea = document.createElement('textarea');
-        textarea.value = 'mdshihab2481@gmail.com';
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-      }
-      setCopiedEmail(true);
-      copyTimerRef.current = setTimeout(() => setCopiedEmail(false), 2400);
-    } catch {
-      setCopiedEmail(true);
-      copyTimerRef.current = setTimeout(() => setCopiedEmail(false), 2400);
-    }
+    await copyToClipboard('mdshihab2481@gmail.com', 'mdshihab2481@gmail.com');
+    setCopiedEmail(true);
+    copyTimerRef.current = setTimeout(() => setCopiedEmail(false), 2400);
   };
 
   return (

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { BackgroundVideo } from './components/BackgroundVideo';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
@@ -9,9 +9,27 @@ import { ProjectsPage } from './components/ProjectsPage';
 import { ConnectPage } from './components/ConnectPage';
 import { SocialsPage } from './components/SocialsPage';
 import { IntroPage } from './components/IntroPage';
+import { CreatorShowcase } from './components/CreatorShowcase';
+import {
+  ScrollProgressControls,
+  type PortfolioPageKey,
+} from './components/ScrollProgressControls';
+import { SoundToggleButton } from './components/SoundToggleButton';
+import { playClickSound, playTransitionSound } from './utils/uiSound';
+import { motion } from 'motion/react';
+import { ToastViewport } from './components/ToastViewport';
+
+type EntryStage = 'intro' | 'showcase' | 'home';
 
 export default function App() {
-  const [isIntroActive, setIsIntroActive] = useState(true);
+  const [entryStage, setEntryStage] = useState<EntryStage>('intro');
+  const [visitorName, setVisitorName] = useState(() => {
+    try {
+      return localStorage.getItem('shihab_visitor_name') || '';
+    } catch {
+      return '';
+    }
+  });
 
   const [isSocialsModalOpen, setIsSocialsModalOpen] = useState(false);
   const [isAboutOpen, setIsAboutOpen] = useState(() => {
@@ -34,7 +52,7 @@ export default function App() {
   useEffect(() => {
     const handleHashChange = () => {
       if (window.location.hash === '#intro') {
-        setIsIntroActive(true);
+        setEntryStage('intro');
       }
       setIsAboutOpen(window.location.hash === '#about');
       setIsSkillsOpen(window.location.hash === '#skills');
@@ -52,11 +70,16 @@ export default function App() {
     };
   }, []);
 
-  const handleEnterFromIntro = (_visitorName: string) => {
-    setIsIntroActive(false);
+  const handleEnterFromIntro = (enteredName: string) => {
+    setVisitorName(enteredName);
+    setEntryStage('showcase');
     if (window.location.hash === '#intro') {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
     }
+  };
+
+  const handleContinueFromShowcase = () => {
+    setEntryStage('home');
   };
 
   const handleOpenAbout = () => {
@@ -123,95 +146,181 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const activePortfolioPage: PortfolioPageKey = isAboutOpen
+    ? 'about'
+    : isSkillsOpen
+    ? 'skills'
+    : isProjectsOpen
+    ? 'projects'
+    : isConnectOpen
+    ? 'connect'
+    : isSocialsOpen
+    ? 'socials'
+    : 'home';
+
+  const prevPortfolioPageRef = useRef<PortfolioPageKey>(activePortfolioPage);
+
+  // Subtle smooth transition sweep when switching portfolio views/routes
+  useEffect(() => {
+    if (entryStage !== 'home') {
+      prevPortfolioPageRef.current = activePortfolioPage;
+      return;
+    }
+    if (prevPortfolioPageRef.current !== activePortfolioPage) {
+      prevPortfolioPageRef.current = activePortfolioPage;
+      playTransitionSound();
+    }
+  }, [activePortfolioPage, entryStage]);
+
+  // Subtle tactile cyber-click when interactive buttons/links/cards are clicked
+  useEffect(() => {
+    if (entryStage !== 'home') return;
+
+    const handleDocumentClick = (e: globalThis.MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+
+      // SoundToggleButton plays its own dedicated feedback
+      if (
+        target.closest('#navbar-sound-toggle-btn') ||
+        target.closest('#floating-sound-toggle-btn')
+      ) {
+        return;
+      }
+
+      const interactive = target.closest(
+        'button, a, [role="button"], [id^="social-card-"]'
+      );
+      if (interactive) {
+        playClickSound();
+      }
+    };
+
+    document.addEventListener('click', handleDocumentClick, { capture: true });
+    return () => {
+      document.removeEventListener('click', handleDocumentClick, { capture: true });
+    };
+  }, [entryStage]);
+
   return (
     <main
       id="app-root"
       className="relative w-full min-h-screen min-h-[100dvh] overflow-x-hidden overflow-y-auto bg-black text-white select-none"
     >
-      {/* Full-Screen Interactive Scrubbable Hero Video Background */}
-      <BackgroundVideo />
-
-      {/* Navigation Bar */}
-      <Navbar
-        onGoHome={handleBackToHome}
-        onOpenConnect={handleOpenConnect}
-        onOpenSocials={handleOpenSocials}
-        onOpenAbout={handleOpenAbout}
-        onOpenSkills={handleOpenSkills}
-        onOpenProjects={handleOpenProjects}
-      />
-
-      {/* Main Hero Content */}
-      <HeroSection
-        onOpenConnect={handleOpenConnect}
-        onOpenSocials={handleOpenSocials}
-        onOpenAbout={handleOpenAbout}
-        onOpenSkills={handleOpenSkills}
-        onOpenProjects={handleOpenProjects}
-      />
-
-      {/* Dedicated Cyber-Technology Connect With Me Social Media Modal */}
-      <ConnectModal
-        isOpen={isSocialsModalOpen}
-        onClose={() => setIsSocialsModalOpen(false)}
-      />
-
-      {/* Dedicated Immersive Cinematic About Me Page */}
-      {isAboutOpen && (
-        <AboutPage
-          onBack={handleBackToHome}
-          onOpenSkills={handleOpenSkills}
-          onOpenProjects={handleOpenProjects}
-          onOpenConnect={handleOpenConnect}
-        />
-      )}
-
-      {/* Dedicated Immersive Cinematic Skills & Interests Page */}
-      {isSkillsOpen && (
-        <SkillsPage
-          onBack={handleBackToHome}
-          onOpenAbout={handleOpenAbout}
-          onOpenProjects={handleOpenProjects}
-          onOpenConnect={handleOpenConnect}
-        />
-      )}
-
-      {/* Dedicated Immersive Cinematic Projects Page */}
-      {isProjectsOpen && (
-        <ProjectsPage
-          onBack={handleBackToHome}
-          onOpenAbout={handleOpenAbout}
-          onOpenSkills={handleOpenSkills}
-          onOpenConnect={handleOpenConnect}
-        />
-      )}
-
-      {/* Dedicated Immersive Cinematic Connect Page */}
-      {isConnectOpen && (
-        <ConnectPage
-          onBack={handleBackToHome}
-          onOpenSocials={handleOpenSocials}
-          onOpenAbout={handleOpenAbout}
-          onOpenSkills={handleOpenSkills}
-          onOpenProjects={handleOpenProjects}
-        />
-      )}
-
-      {/* Dedicated Immersive Cinematic Connect With Me / Find Me Online Page */}
-      {isSocialsOpen && (
-        <SocialsPage
-          onBack={handleBackToHome}
-          onOpenConnectPage={handleOpenConnect}
-          onOpenAbout={handleOpenAbout}
-          onOpenSkills={handleOpenSkills}
-          onOpenProjects={handleOpenProjects}
-        />
-      )}
-
-      {/* NEW FIRST-ENTRY / INTRO PAGE (Appears before Home Page for visitors) */}
-      {isIntroActive && (
+      {/* STEP 1: FIRST-ENTRY / INTRO PAGE (Always initial entry on load/refresh) */}
+      {entryStage === 'intro' && (
         <IntroPage onEnter={handleEnterFromIntro} />
       )}
+
+      {/* STEP 2: INTERMEDIATE CREATOR IDENTITY SHOWCASE (Between Intro and Home) */}
+      {entryStage === 'showcase' && (
+        <CreatorShowcase
+          visitorName={visitorName}
+          onNext={handleContinueFromShowcase}
+        />
+      )}
+
+      {/* STEP 3: MAIN PORTFOLIO WEBSITE (Rendered strictly after Creator Showcase Next ->) */}
+      {entryStage === 'home' && (
+        <motion.div
+          id="portfolio-home-shell"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="relative w-full min-h-screen min-h-[100dvh]"
+        >
+          {/* Full-Screen Interactive Scrubbable Hero Video Background */}
+          <BackgroundVideo />
+
+          {/* Navigation Bar */}
+          <Navbar
+            onGoHome={handleBackToHome}
+            onOpenConnect={handleOpenConnect}
+            onOpenSocials={handleOpenSocials}
+            onOpenAbout={handleOpenAbout}
+            onOpenSkills={handleOpenSkills}
+            onOpenProjects={handleOpenProjects}
+          />
+
+          {/* Main Hero Content */}
+          <HeroSection
+            onOpenConnect={handleOpenConnect}
+            onOpenSocials={handleOpenSocials}
+            onOpenAbout={handleOpenAbout}
+            onOpenSkills={handleOpenSkills}
+            onOpenProjects={handleOpenProjects}
+          />
+
+          {/* Dedicated Cyber-Technology Connect With Me Social Media Modal */}
+          <ConnectModal
+            isOpen={isSocialsModalOpen}
+            onClose={() => setIsSocialsModalOpen(false)}
+          />
+
+          {/* Dedicated Immersive Cinematic About Me Page */}
+          {isAboutOpen && (
+            <AboutPage
+              onBack={handleBackToHome}
+              onOpenSkills={handleOpenSkills}
+              onOpenProjects={handleOpenProjects}
+              onOpenConnect={handleOpenConnect}
+            />
+          )}
+
+          {/* Dedicated Immersive Cinematic Skills & Interests Page */}
+          {isSkillsOpen && (
+            <SkillsPage
+              onBack={handleBackToHome}
+              onOpenAbout={handleOpenAbout}
+              onOpenProjects={handleOpenProjects}
+              onOpenConnect={handleOpenConnect}
+            />
+          )}
+
+          {/* Dedicated Immersive Cinematic Projects Page */}
+          {isProjectsOpen && (
+            <ProjectsPage
+              onBack={handleBackToHome}
+              onOpenAbout={handleOpenAbout}
+              onOpenSkills={handleOpenSkills}
+              onOpenConnect={handleOpenConnect}
+            />
+          )}
+
+          {/* Dedicated Immersive Cinematic Connect Page */}
+          {isConnectOpen && (
+            <ConnectPage
+              onBack={handleBackToHome}
+              onOpenSocials={handleOpenSocials}
+              onOpenAbout={handleOpenAbout}
+              onOpenSkills={handleOpenSkills}
+              onOpenProjects={handleOpenProjects}
+            />
+          )}
+
+          {/* Dedicated Immersive Cinematic Connect With Me / Find Me Online Page */}
+          {isSocialsOpen && (
+            <SocialsPage
+              onBack={handleBackToHome}
+              onOpenConnectPage={handleOpenConnect}
+              onOpenAbout={handleOpenAbout}
+              onOpenSkills={handleOpenSkills}
+              onOpenProjects={handleOpenProjects}
+            />
+          )}
+
+          {/* Portfolio Top Scroll Progress Bar & Floating Back-to-Top Button */}
+          {!isSocialsModalOpen && (
+            <>
+              <ScrollProgressControls activePage={activePortfolioPage} />
+              {activePortfolioPage !== 'home' && <SoundToggleButton variant="floating" />}
+            </>
+          )}
+        </motion.div>
+      )}
+
+      {/* Global Glassmorphic Clipboard Toast Notification */}
+      <ToastViewport />
     </main>
   );
 }

@@ -12,6 +12,7 @@ import {
   Copy,
 } from 'lucide-react';
 import { LiquidGlassButton } from './LiquidGlassButton';
+import { copyToClipboard } from '../utils/clipboardToast';
 
 interface SocialsPageProps {
   onBack: () => void;
@@ -166,25 +167,9 @@ export function SocialsPage({
     if (copyTimerRef.current) {
       clearTimeout(copyTimerRef.current);
     }
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(item.link);
-      } else {
-        const textarea = document.createElement('textarea');
-        textarea.value = item.link;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-      }
-      setCopiedId(item.id);
-      copyTimerRef.current = setTimeout(() => setCopiedId(null), 2000);
-    } catch {
-      setCopiedId(item.id);
-      copyTimerRef.current = setTimeout(() => setCopiedId(null), 2000);
-    }
+    await copyToClipboard(item.link, `${item.platform} link`);
+    setCopiedId(item.id);
+    copyTimerRef.current = setTimeout(() => setCopiedId(null), 2000);
   };
 
   return (

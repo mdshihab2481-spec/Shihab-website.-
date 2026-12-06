@@ -1,6 +1,7 @@
 import { useState, useEffect, MouseEvent } from 'react';
 import { Send } from 'lucide-react';
 import { LiquidGlassButton } from './LiquidGlassButton';
+import { SoundToggleButton } from './SoundToggleButton';
 
 interface NavItem {
   id: string;
@@ -164,17 +165,47 @@ export function Navbar({
           ))}
         </div>
 
-        {/* Desktop Top-Right CTA: Connect With Me (Liquid Glass Pill) */}
-        <div id="desktop-cta" className="hidden md:block">
-          <LiquidGlassButton
-            id="nav-connect-with-me"
-            onClick={() => (onOpenSocials || onOpenConnect)?.()}
+        {/* Right Controls: Sound Toggle + Desktop CTA / Mobile Hamburger */}
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <SoundToggleButton variant="navbar" />
+
+          {/* Desktop Top-Right CTA: Connect With Me (Liquid Glass Pill) */}
+          <div id="desktop-cta" className="hidden md:block">
+            <LiquidGlassButton
+              id="nav-connect-with-me"
+              onClick={() => (onOpenSocials || onOpenConnect)?.()}
+            >
+              <span className="flex items-center gap-2 text-cyan-200 text-xs lg:text-sm font-medium">
+                <span>Connect With Me</span>
+                <Send className="w-3.5 h-3.5 text-cyan-400" />
+              </span>
+            </LiquidGlassButton>
+          </div>
+
+          {/* Mobile Hamburger Button */}
+          <button
+            id="mobile-menu-btn"
+            onClick={toggleMenu}
+            aria-label="Toggle navigation menu"
+            aria-expanded={menuOpen}
+            className="md:hidden flex flex-col justify-center items-center w-11 h-11 gap-[5px] cursor-pointer focus:outline-none z-40 bg-white/5 hover:bg-white/10 active:scale-95 rounded-lg border border-white/10 transition-all"
           >
-            <span className="flex items-center gap-2 text-cyan-200 text-xs lg:text-sm font-medium">
-              <span>Connect With Me</span>
-              <Send className="w-3.5 h-3.5 text-cyan-400" />
-            </span>
-          </LiquidGlassButton>
+            <span
+              className={`w-5 h-[2px] bg-white transition-all duration-300 transform origin-center ${
+                menuOpen ? 'rotate-45 translate-y-[7px]' : ''
+              }`}
+            />
+            <span
+              className={`w-5 h-[2px] bg-white transition-all duration-300 ${
+                menuOpen ? 'opacity-0' : 'opacity-100'
+              }`}
+            />
+            <span
+              className={`w-5 h-[2px] bg-white transition-all duration-300 transform origin-center ${
+                menuOpen ? '-rotate-45 -translate-y-[7px]' : ''
+              }`}
+            />
+          </button>
         </div>
 
         {/* HUD Cyber Line Accent (Top-Right) */}
@@ -185,31 +216,6 @@ export function Navbar({
           <div className="w-8 h-[1px] bg-cyan-400/50" />
           <div className="w-[1px] h-3 bg-cyan-400/50" />
         </div>
-
-        {/* Mobile Hamburger Button */}
-        <button
-          id="mobile-menu-btn"
-          onClick={toggleMenu}
-          aria-label="Toggle navigation menu"
-          aria-expanded={menuOpen}
-          className="md:hidden flex flex-col justify-center items-center w-11 h-11 gap-[5px] cursor-pointer focus:outline-none z-40 bg-white/5 hover:bg-white/10 active:scale-95 rounded-lg border border-white/10 transition-all"
-        >
-          <span
-            className={`w-5 h-[2px] bg-white transition-all duration-300 transform origin-center ${
-              menuOpen ? 'rotate-45 translate-y-[7px]' : ''
-            }`}
-          />
-          <span
-            className={`w-5 h-[2px] bg-white transition-all duration-300 ${
-              menuOpen ? 'opacity-0' : 'opacity-100'
-            }`}
-          />
-          <span
-            className={`w-5 h-[2px] bg-white transition-all duration-300 transform origin-center ${
-              menuOpen ? '-rotate-45 -translate-y-[7px]' : ''
-            }`}
-          />
-        </button>
       </nav>
 
       {/* Mobile Menu Overlay */}

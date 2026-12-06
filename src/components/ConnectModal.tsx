@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, ReactNode, MouseEvent } from 'react';
 import { ExternalLink, Copy, Check, X, Shield, Terminal, Globe, Share2 } from 'lucide-react';
+import { copyToClipboard } from '../utils/clipboardToast';
 
 export interface SocialAccount {
   id: string;
@@ -169,20 +170,9 @@ export function ConnectModal({ isOpen, onClose }: ConnectModalProps) {
     if (copyTimerRef.current) {
       clearTimeout(copyTimerRef.current);
     }
-    try {
-      await navigator.clipboard.writeText(textToCopy);
-      setCopiedId(id);
-      copyTimerRef.current = setTimeout(() => setCopiedId(null), 2000);
-    } catch {
-      const textarea = document.createElement('textarea');
-      textarea.value = textToCopy;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-      setCopiedId(id);
-      copyTimerRef.current = setTimeout(() => setCopiedId(null), 2000);
-    }
+    await copyToClipboard(textToCopy, textToCopy);
+    setCopiedId(id);
+    copyTimerRef.current = setTimeout(() => setCopiedId(null), 2000);
   };
 
   const handleOpenLink = (url: string) => {

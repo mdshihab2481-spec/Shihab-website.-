@@ -52,6 +52,15 @@ export function IntroPage({ onEnter }: IntroPageProps) {
   const [isExiting, setIsExiting] = useState(false);
   const [loadedImage, setLoadedImage] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const exitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (exitTimerRef.current) {
+        clearTimeout(exitTimerRef.current);
+      }
+    };
+  }, []);
 
   // 1. Fetch shared website-wide visitor history from backend API
   useEffect(() => {
@@ -181,16 +190,19 @@ export function IntroPage({ onEnter }: IntroPageProps) {
 
     // Smooth futuristic warp/exit transition
     setIsExiting(true);
-    setTimeout(() => {
+    if (exitTimerRef.current) {
+      clearTimeout(exitTimerRef.current);
+    }
+    exitTimerRef.current = setTimeout(() => {
       onEnter(formattedName);
-    }, 650);
+    }, 350);
   };
 
   return (
     <div
       id="intro-page-container"
-      className={`fixed inset-0 z-50 w-full h-full min-h-screen overflow-y-auto overflow-x-hidden bg-[#000000] text-white flex flex-col justify-center items-center transition-all duration-700 select-none ${
-        isExiting ? 'opacity-0 scale-[1.03] filter blur-sm pointer-events-none' : 'opacity-100 scale-100'
+      className={`fixed inset-0 z-50 w-full h-full min-h-screen overflow-y-auto overflow-x-hidden bg-[#000000] text-white flex flex-col justify-center items-center transition-all duration-300 select-none ${
+        isExiting ? 'opacity-0 scale-[1.02] filter blur-sm pointer-events-none' : 'opacity-100 scale-100'
       }`}
     >
       {/* Ambient Cyber Lighting Gradients */}
