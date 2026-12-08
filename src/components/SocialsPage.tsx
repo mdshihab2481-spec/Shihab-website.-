@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import {
   ArrowLeft,
   ExternalLink,
@@ -49,7 +49,7 @@ const SOCIAL_PROFILES: SocialProfileCard[] = [
     tag: 'GLOBAL NETWORK // FB',
     accentGlow: 'rgba(56, 189, 248, 0.32)',
     badgeBorder: 'border-cyan-500/30',
-    hoverBorder: 'hover:border-cyan-400 group-hover:shadow-[0_0_35px_rgba(56,189,248,0.28)]',
+    hoverBorder: 'hover:border-cyan-400 group-hover:shadow-[0_0_30px_rgba(56,189,248,0.24)]',
     iconBg: 'bg-cyan-500/10 border-cyan-400/30 text-cyan-300',
     iconColor: 'text-cyan-400',
     iconSvg: (
@@ -68,7 +68,7 @@ const SOCIAL_PROFILES: SocialProfileCard[] = [
     tag: 'CREATIVE SHORT-FORM // TT',
     accentGlow: 'rgba(34, 211, 238, 0.32)',
     badgeBorder: 'border-sky-500/30',
-    hoverBorder: 'hover:border-sky-400 group-hover:shadow-[0_0_35px_rgba(34,211,238,0.28)]',
+    hoverBorder: 'hover:border-sky-400 group-hover:shadow-[0_0_30px_rgba(34,211,238,0.24)]',
     iconBg: 'bg-sky-500/10 border-sky-400/30 text-sky-300',
     iconColor: 'text-sky-400',
     iconSvg: (
@@ -87,7 +87,7 @@ const SOCIAL_PROFILES: SocialProfileCard[] = [
     tag: 'VISUAL STORIES // IG',
     accentGlow: 'rgba(232, 121, 249, 0.35)',
     badgeBorder: 'border-pink-500/30',
-    hoverBorder: 'hover:border-pink-400 group-hover:shadow-[0_0_35px_rgba(232,121,249,0.28)]',
+    hoverBorder: 'hover:border-pink-400 group-hover:shadow-[0_0_30px_rgba(232,121,249,0.24)]',
     iconBg: 'bg-pink-500/10 border-pink-400/30 text-pink-300',
     iconColor: 'text-pink-400',
     iconSvg: (
@@ -107,7 +107,6 @@ export function SocialsPage({
   onOpenSkills,
   onOpenAbout,
 }: SocialsPageProps) {
-  // Staged entrance animation steps
   const [stage, setStage] = useState<number>(0);
   const [isExiting, setIsExiting] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -115,18 +114,13 @@ export function SocialsPage({
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    // Cinematic entrance sequencing:
-    // 1. Full-page background image & top navigation
-    // 2. Section eyebrow, title (FIND ME ONLINE), and introduction text
-    // 3. Social profile cards revealed sequentially (01 Facebook, 02 TikTok, 03 Instagram)
-    // 4. Bottom actions & status telemetry
     const timers: ReturnType<typeof setTimeout>[] = [
-      setTimeout(() => setStage(1), 80),   // Background & Top bar
-      setTimeout(() => setStage(2), 420),  // Eyebrow, Title & Intro text
-      setTimeout(() => setStage(3), 780),  // Card 01: Facebook
-      setTimeout(() => setStage(4), 1020), // Card 02: TikTok
-      setTimeout(() => setStage(5), 1260), // Card 03: Instagram
-      setTimeout(() => setStage(6), 1550), // Bottom navigation & Telemetry
+      setTimeout(() => setStage(1), 16),
+      setTimeout(() => setStage(2), 45),
+      setTimeout(() => setStage(3), 80),
+      setTimeout(() => setStage(4), 115),
+      setTimeout(() => setStage(5), 150),
+      setTimeout(() => setStage(6), 185),
     ];
 
     return () => {
@@ -140,7 +134,17 @@ export function SocialsPage({
     };
   }, []);
 
-  // Keyboard shortcut [ESC] to return
+  const handleBackWithAnimation = useCallback(() => {
+    if (isExiting) return;
+    setIsExiting(true);
+    if (exitTimerRef.current) {
+      clearTimeout(exitTimerRef.current);
+    }
+    exitTimerRef.current = setTimeout(() => {
+      onBack();
+    }, 130);
+  }, [isExiting, onBack]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -149,17 +153,7 @@ export function SocialsPage({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
-
-  const handleBackWithAnimation = () => {
-    setIsExiting(true);
-    if (exitTimerRef.current) {
-      clearTimeout(exitTimerRef.current);
-    }
-    exitTimerRef.current = setTimeout(() => {
-      onBack();
-    }, 400);
-  };
+  }, [handleBackWithAnimation]);
 
   const handleCopyLink = async (e: React.MouseEvent, item: SocialProfileCard) => {
     e.preventDefault();
@@ -175,30 +169,28 @@ export function SocialsPage({
   return (
     <div
       id="connect-with-me-page-root"
-      className={`fixed inset-0 z-50 w-full h-full overflow-y-auto overflow-x-hidden bg-[#020617] text-white select-none transition-opacity duration-500 ${
-        isExiting ? 'opacity-0' : 'opacity-100'
+      className={`fixed inset-0 z-50 w-full h-full overflow-y-auto overflow-x-hidden bg-[#020617] text-white select-none transition-opacity duration-150 touch-pan-y ${
+        isExiting ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
       {/* 1. Full-Page Cinematic Background Image */}
       <div
         id="socials-bg-container"
-        className="fixed inset-0 w-full h-full pointer-events-none transition-transform duration-1000 ease-out -z-10"
+        className="fixed inset-0 w-full h-full pointer-events-none -z-10 transition-[opacity,transform] duration-300 ease-out"
         style={{
-          transform: stage >= 1 ? 'scale(1)' : 'scale(1.06)',
+          transform: stage >= 1 ? 'translate3d(0,0,0) scale(1)' : 'translate3d(0,0,0) scale(1.03)',
           opacity: stage >= 1 ? 1 : 0,
-          transition:
-            'opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 1.3s cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >
         <img
           id="socials-bg-image"
           src="/socials_bg.jpg"
           alt="Explorer on a mountain summit observing a colossal Earth globe in an orbital celestial ring with light beams shooting through the night sky"
+          decoding="async"
           className="w-full h-full object-cover object-center md:object-[50%_center]"
           referrerPolicy="no-referrer"
         />
 
-        {/* Sophisticated Atmosphere Overlays for High Legibility */}
         <div
           id="socials-bg-gradient"
           className="absolute inset-0 bg-gradient-to-t from-[#020617] via-[#020617]/75 to-[#020617]/55 md:bg-gradient-to-b md:from-[#020617]/85 md:via-[#020617]/65 md:to-[#020617]/90"
@@ -207,33 +199,30 @@ export function SocialsPage({
           id="socials-bg-vignette"
           className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_20%,rgba(2,6,23,0.88)_100%)]"
         />
-
-        {/* Subtle Cyber Spatial Grid Texture */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#38bdf806_1px,transparent_1px),linear-gradient(to_bottom,#38bdf806_1px,transparent_1px)] bg-[size:4.5rem_4.5rem] opacity-35 pointer-events-none" />
       </div>
 
-      {/* 2. Top Navigation Bar: Back Button & Matrix Telemetry */}
+      {/* 2. Top Navigation Bar */}
       <header
         id="socials-top-bar"
-        className={`fixed top-0 left-0 right-0 z-30 px-4 sm:px-8 py-3.5 sm:py-5 flex items-center justify-between transition-all duration-700 ${
-          stage >= 1 ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
+        className={`fixed top-0 left-0 right-0 z-30 px-4 sm:px-8 py-3.5 sm:py-5 flex items-center justify-between transition-[opacity,transform] duration-200 ${
+          stage >= 1 ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'
         }`}
       >
         <button
           id="socials-back-btn"
           type="button"
           onClick={handleBackWithAnimation}
-          className="liquid-glass-pill group/back flex items-center gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-medium tracking-wide text-white transition-all cursor-pointer"
+          className="liquid-glass-pill group/back flex items-center gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-medium tracking-wide text-white cursor-pointer"
           title="Return [ESC]"
         >
-          <ArrowLeft className="w-4 h-4 text-cyan-400 group-hover/back:-translate-x-1 transition-transform duration-200" />
+          <ArrowLeft className="w-4 h-4 text-cyan-400 group-hover/back:-translate-x-1 transition-transform duration-150" />
           <span className="font-mono text-xs uppercase tracking-widest text-slate-200 group-hover/back:text-white">
             Back to Nexus
           </span>
         </button>
 
-        {/* Uplink Indicator Pill */}
-        <div className="hidden sm:flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-black/45 border border-cyan-500/20 backdrop-blur-md text-[11px] font-mono text-cyan-300/85 shadow-[0_0_15px_rgba(56,189,248,0.12)]">
+        <div className="hidden sm:flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-black/50 border border-cyan-500/20 sm:backdrop-blur-md text-[11px] font-mono text-cyan-300/85 shadow-[0_0_15px_rgba(56,189,248,0.12)]">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-400" />
@@ -244,13 +233,11 @@ export function SocialsPage({
 
       {/* 3. Main Content Container */}
       <main className="relative min-h-screen flex flex-col justify-start px-4 sm:px-10 md:px-14 lg:px-20 pt-20 sm:pt-28 pb-20 max-w-7xl mx-auto">
-        {/* Title & Introduction Section */}
         <div className="w-full max-w-3xl mb-8 sm:mb-12">
-          {/* Section Eyebrow Tag */}
           <div
             id="socials-eyebrow"
-            className={`flex items-center gap-2.5 mb-3 sm:mb-4 transition-all duration-700 ease-out ${
-              stage >= 2 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+            className={`flex items-center gap-2.5 mb-3 sm:mb-4 transition-[opacity,transform] duration-200 ease-out ${
+              stage >= 2 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
             }`}
           >
             <div className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]" />
@@ -259,22 +246,20 @@ export function SocialsPage({
             </span>
           </div>
 
-          {/* Title: FIND ME ONLINE */}
           <h1
             id="socials-main-title"
-            className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-white mb-4 sm:mb-6 transition-all duration-700 ease-out ${
-              stage >= 2 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+            className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-white mb-4 sm:mb-6 transition-[opacity,transform] duration-200 ease-out ${
+              stage >= 2 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
             }`}
             style={{ fontFamily: 'var(--font-heading)' }}
           >
             FIND ME ONLINE
           </h1>
 
-          {/* Introduction Text */}
           <p
             id="socials-intro-text"
-            className={`text-slate-200 text-base sm:text-lg md:text-xl font-light leading-relaxed max-w-2xl transition-all duration-700 ease-out ${
-              stage >= 2 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+            className={`text-slate-200 text-base sm:text-lg md:text-xl font-light leading-relaxed max-w-2xl transition-[opacity,transform] duration-200 ease-out ${
+              stage >= 2 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
             }`}
           >
             "You can find me on these platforms. Feel free to visit my profile and connect with me."
@@ -299,65 +284,55 @@ export function SocialsPage({
                 rel="noopener noreferrer"
                 className={`group relative rounded-2xl sm:rounded-3xl p-6 sm:p-7 border ${
                   card.badgeBorder
-                } ${card.hoverBorder} bg-black/50 hover:bg-black/70 backdrop-blur-xl transition-all duration-500 ease-out flex flex-col justify-between overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.65)] hover:-translate-y-2 active:scale-[0.98] cursor-pointer ${
+                } ${card.hoverBorder} bg-black/65 md:bg-black/50 md:hover:bg-black/70 md:backdrop-blur-xl transition-[opacity,transform,border-color] duration-200 ease-out flex flex-col justify-between overflow-hidden shadow-[0_8px_24px_rgba(0,0,0,0.65)] md:hover:-translate-y-2 active:scale-[0.98] cursor-pointer ${
                   isRevealed
                     ? 'opacity-100 translate-y-0 scale-100'
-                    : 'opacity-0 translate-y-8 scale-[0.97]'
+                    : 'opacity-0 translate-y-3 scale-[0.985]'
                 }`}
-                style={{
-                  transitionDelay: `${index * 50}ms`,
-                }}
               >
-                {/* Top Liquid Glass Specular Edge Highlight */}
-                <div className="absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-cyan-400/60 to-transparent opacity-50 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-cyan-400/60 to-transparent opacity-50 group-hover:opacity-100 transition-opacity duration-150" />
 
-                {/* Internal Glow Accent */}
                 <div
-                  className="absolute -top-16 -right-16 w-36 h-36 rounded-full pointer-events-none blur-3xl opacity-20 group-hover:opacity-50 transition-opacity duration-500"
+                  className="hidden sm:block absolute -top-16 -right-16 w-36 h-36 rounded-full pointer-events-none blur-3xl opacity-20 group-hover:opacity-50 transition-opacity duration-200"
                   style={{ background: card.accentGlow }}
                 />
 
                 <div>
-                  {/* Top Bar: Icon, Index & Live Status */}
                   <div className="flex items-center justify-between mb-5">
                     <div
-                      className={`w-12 h-12 rounded-2xl ${card.iconBg} border flex items-center justify-center transition-transform duration-300 group-hover:scale-110 shadow-[0_0_20px_rgba(56,189,248,0.2)]`}
+                      className={`w-12 h-12 rounded-2xl ${card.iconBg} border flex items-center justify-center transition-transform duration-150 group-hover:scale-105`}
                     >
                       {card.iconSvg}
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs tracking-widest text-cyan-400/70 group-hover:text-cyan-300 transition-colors">
+                      <span className="font-mono text-xs tracking-widest text-cyan-400/70 group-hover:text-cyan-300 transition-colors duration-150">
                         // {card.number}
                       </span>
-                      <div className="w-6 h-6 rounded-full bg-white/5 group-hover:bg-cyan-400/20 flex items-center justify-center text-slate-400 group-hover:text-cyan-300 transition-all">
-                        <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      <div className="w-6 h-6 rounded-full bg-white/5 group-hover:bg-cyan-400/20 flex items-center justify-center text-slate-400 group-hover:text-cyan-300 transition-colors duration-150">
+                        <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-150" />
                       </div>
                     </div>
                   </div>
 
-                  {/* Platform Tag */}
                   <div className="text-[10px] font-mono tracking-[0.22em] text-cyan-400/90 uppercase mb-1">
                     {card.tag}
                   </div>
 
-                  {/* Platform Title */}
-                  <h3 className="text-2xl font-semibold tracking-tight text-white mb-4 group-hover:text-cyan-100 transition-colors">
+                  <h3 className="text-2xl font-semibold tracking-tight text-white mb-4 group-hover:text-cyan-100 transition-colors duration-150">
                     {card.platform}
                   </h3>
 
-                  {/* Handle Details Box */}
-                  <div className="p-3.5 rounded-xl bg-black/40 border border-white/5 group-hover:border-cyan-500/20 transition-colors">
+                  <div className="p-3.5 rounded-xl bg-black/40 border border-white/5 group-hover:border-cyan-500/20 transition-colors duration-150">
                     <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-0.5">
                       {card.handleLabel}
                     </div>
-                    <div className="text-base sm:text-lg font-mono font-medium text-cyan-200 group-hover:text-white transition-colors break-words">
+                    <div className="text-base sm:text-lg font-mono font-medium text-cyan-200 group-hover:text-white transition-colors duration-150 break-words">
                       {card.handleValue}
                     </div>
                   </div>
                 </div>
 
-                {/* Bottom CTA Row with Copy Link Utility */}
                 <div className="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono">
                   <span className="flex items-center gap-1.5 text-cyan-300/90 group-hover:text-cyan-200">
                     <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 group-hover:bg-cyan-300 animate-pulse" />
@@ -368,7 +343,7 @@ export function SocialsPage({
                     type="button"
                     onClick={(e) => handleCopyLink(e, card)}
                     title="Copy Profile Link"
-                    className="p-1.5 rounded-lg bg-white/5 hover:bg-cyan-500/20 text-slate-400 hover:text-cyan-200 transition-all cursor-pointer"
+                    className="p-1.5 rounded-lg bg-white/5 hover:bg-cyan-500/20 text-slate-400 hover:text-cyan-200 transition-colors duration-150 active:scale-95 cursor-pointer"
                   >
                     {copiedId === card.id ? (
                       <span className="flex items-center gap-1 text-[11px] text-emerald-400 font-mono">
@@ -389,8 +364,8 @@ export function SocialsPage({
         {/* 5. Bottom Navigation Actions */}
         <div
           id="socials-bottom-actions"
-          className={`flex flex-wrap items-center gap-3 transition-all duration-700 ease-out ${
-            stage >= 6 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+          className={`flex flex-wrap items-center gap-3 transition-[opacity,transform] duration-200 ease-out ${
+            stage >= 6 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
           }`}
         >
           <LiquidGlassButton
@@ -443,11 +418,11 @@ export function SocialsPage({
         </div>
       </main>
 
-      {/* 6. Ambient Telemetry Status Bar at Bottom */}
+      {/* 6. Ambient Telemetry Status Bar */}
       <footer
         id="socials-footer-telemetry"
-        className={`fixed bottom-0 left-0 right-0 z-20 px-4 sm:px-8 py-2.5 sm:py-3 bg-black/60 backdrop-blur-md border-t border-white/5 flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-neutral-400 transition-all duration-700 ${
-          stage >= 6 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+        className={`fixed bottom-0 left-0 right-0 z-20 px-4 sm:px-8 py-2.5 sm:py-3 bg-black/75 sm:bg-black/60 sm:backdrop-blur-md border-t border-white/5 flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-neutral-400 transition-[opacity,transform] duration-200 ${
+          stage >= 6 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
         }`}
       >
         <div className="flex items-center gap-2 truncate">

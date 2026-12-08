@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { BackgroundVideo } from './components/BackgroundVideo';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
@@ -70,64 +70,64 @@ export default function App() {
     };
   }, []);
 
-  const handleEnterFromIntro = (enteredName: string) => {
+  const handleEnterFromIntro = useCallback((enteredName: string) => {
     setVisitorName(enteredName);
     setEntryStage('showcase');
     if (window.location.hash === '#intro') {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
     }
-  };
+  }, []);
 
-  const handleContinueFromShowcase = () => {
+  const handleContinueFromShowcase = useCallback(() => {
     setEntryStage('home');
-  };
+  }, []);
 
-  const handleOpenAbout = () => {
+  const handleOpenAbout = useCallback(() => {
     setIsSkillsOpen(false);
     setIsProjectsOpen(false);
     setIsConnectOpen(false);
     setIsSocialsOpen(false);
     setIsAboutOpen(true);
     window.location.hash = '#about';
-  };
+  }, []);
 
-  const handleOpenSkills = () => {
+  const handleOpenSkills = useCallback(() => {
     setIsAboutOpen(false);
     setIsProjectsOpen(false);
     setIsConnectOpen(false);
     setIsSocialsOpen(false);
     setIsSkillsOpen(true);
     window.location.hash = '#skills';
-  };
+  }, []);
 
-  const handleOpenProjects = () => {
+  const handleOpenProjects = useCallback(() => {
     setIsAboutOpen(false);
     setIsSkillsOpen(false);
     setIsConnectOpen(false);
     setIsSocialsOpen(false);
     setIsProjectsOpen(true);
     window.location.hash = '#projects';
-  };
+  }, []);
 
-  const handleOpenConnect = () => {
+  const handleOpenConnect = useCallback(() => {
     setIsAboutOpen(false);
     setIsSkillsOpen(false);
     setIsProjectsOpen(false);
     setIsSocialsOpen(false);
     setIsConnectOpen(true);
     window.location.hash = '#connect';
-  };
+  }, []);
 
-  const handleOpenSocials = () => {
+  const handleOpenSocials = useCallback(() => {
     setIsAboutOpen(false);
     setIsSkillsOpen(false);
     setIsProjectsOpen(false);
     setIsConnectOpen(false);
     setIsSocialsOpen(true);
     window.location.hash = '#socials';
-  };
+  }, []);
 
-  const handleBackToHome = () => {
+  const handleBackToHome = useCallback(() => {
     setIsAboutOpen(false);
     setIsSkillsOpen(false);
     setIsProjectsOpen(false);
@@ -143,8 +143,14 @@ export default function App() {
     ) {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+    if (window.scrollY > 0) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
+  const handleCloseSocialsModal = useCallback(() => {
+    setIsSocialsModalOpen(false);
+  }, []);
 
   const activePortfolioPage: PortfolioPageKey = isAboutOpen
     ? 'about'
@@ -180,7 +186,6 @@ export default function App() {
       const target = e.target as HTMLElement | null;
       if (!target) return;
 
-      // SoundToggleButton plays its own dedicated feedback
       if (
         target.closest('#navbar-sound-toggle-btn') ||
         target.closest('#floating-sound-toggle-btn')
@@ -196,7 +201,7 @@ export default function App() {
       }
     };
 
-    document.addEventListener('click', handleDocumentClick, { capture: true });
+    document.addEventListener('click', handleDocumentClick, { capture: true, passive: true });
     return () => {
       document.removeEventListener('click', handleDocumentClick, { capture: true });
     };
@@ -205,7 +210,7 @@ export default function App() {
   return (
     <main
       id="app-root"
-      className="relative w-full min-h-screen min-h-[100dvh] overflow-x-hidden overflow-y-auto bg-black text-white select-none"
+      className="relative w-full min-h-screen min-h-[100dvh] overflow-x-hidden overflow-y-auto bg-black text-white select-none touch-pan-y"
     >
       {/* STEP 1: FIRST-ENTRY / INTRO PAGE (Always initial entry on load/refresh) */}
       {entryStage === 'intro' && (
@@ -220,17 +225,17 @@ export default function App() {
         />
       )}
 
-      {/* STEP 3: MAIN PORTFOLIO WEBSITE (Rendered strictly after Creator Showcase Next ->) */}
+      {/* STEP 3: MAIN PORTFOLIO WEBSITE */}
       {entryStage === 'home' && (
         <motion.div
           id="portfolio-home-shell"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
           className="relative w-full min-h-screen min-h-[100dvh]"
         >
-          {/* Full-Screen Interactive Scrubbable Hero Video Background */}
-          <BackgroundVideo />
+          {/* Full-Screen Interactive Scrubbable Hero Video Background (pauses scrubbing when sub-page open) */}
+          <BackgroundVideo isActive={activePortfolioPage === 'home' && !isSocialsModalOpen} />
 
           {/* Navigation Bar */}
           <Navbar
@@ -244,6 +249,7 @@ export default function App() {
 
           {/* Main Hero Content */}
           <HeroSection
+            isActive={activePortfolioPage === 'home' && !isSocialsModalOpen}
             onOpenConnect={handleOpenConnect}
             onOpenSocials={handleOpenSocials}
             onOpenAbout={handleOpenAbout}
@@ -254,7 +260,7 @@ export default function App() {
           {/* Dedicated Cyber-Technology Connect With Me Social Media Modal */}
           <ConnectModal
             isOpen={isSocialsModalOpen}
-            onClose={() => setIsSocialsModalOpen(false)}
+            onClose={handleCloseSocialsModal}
           />
 
           {/* Dedicated Immersive Cinematic About Me Page */}
@@ -324,4 +330,3 @@ export default function App() {
     </main>
   );
 }
-

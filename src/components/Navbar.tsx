@@ -1,4 +1,4 @@
-import { useState, useEffect, MouseEvent } from 'react';
+import { useState, useEffect, MouseEvent, memo } from 'react';
 import { Send } from 'lucide-react';
 import { LiquidGlassButton } from './LiquidGlassButton';
 import { SoundToggleButton } from './SoundToggleButton';
@@ -26,7 +26,7 @@ interface NavbarProps {
   onOpenProjects?: () => void;
 }
 
-export function Navbar({
+export const Navbar = memo(function Navbar({
   onGoHome,
   onOpenConnect,
   onOpenSocials,
@@ -82,7 +82,9 @@ export function Navbar({
         window.history.pushState(null, '', window.location.pathname + window.location.search);
         window.dispatchEvent(new HashChangeEvent('hashchange'));
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (window.scrollY > 0) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
       return;
     }
 
@@ -124,25 +126,27 @@ export function Navbar({
               window.history.pushState(null, '', window.location.pathname + window.location.search);
               window.dispatchEvent(new HashChangeEvent('hashchange'));
             }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (window.scrollY > 0) {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
           }}
           className="flex flex-row items-center gap-2 select-none group"
         >
           <span
-            className="text-xl sm:text-2xl font-black tracking-wider text-white group-hover:text-cyan-300 transition-colors"
+            className="text-xl sm:text-2xl font-black tracking-wider text-white group-hover:text-cyan-300 transition-colors duration-150"
             style={{ fontFamily: 'var(--font-heading, inherit)' }}
           >
             SHIHAB
           </span>
           <span
-            className="text-xl sm:text-2xl text-cyan-400 select-none leading-none group-hover:rotate-90 transition-transform duration-500"
+            className="text-xl sm:text-2xl text-cyan-400 select-none leading-none group-hover:rotate-90 transition-transform duration-300"
             style={{ letterSpacing: '-0.02em' }}
           >
             ✳
           </span>
         </a>
 
-        {/* Desktop Nav Links (Matching reference image) */}
+        {/* Desktop Nav Links */}
         <div
           id="desktop-nav-links"
           className="hidden md:flex items-center gap-7 lg:gap-9 text-xs lg:text-sm font-medium tracking-wide text-white/70"
@@ -152,12 +156,11 @@ export function Navbar({
               key={item.id}
               href={`#${item.id}`}
               onClick={(e) => handleNavClick(item, e)}
-              className={`relative py-1 transition-colors hover:text-cyan-300 ${
+              className={`relative py-1 transition-colors duration-150 hover:text-cyan-300 ${
                 item.isHome ? 'text-cyan-300 font-semibold' : 'text-white/80'
               }`}
             >
               {item.label}
-              {/* Cyan Active Underline for Home */}
               {item.isHome && (
                 <span className="absolute -bottom-1 left-0 right-0 h-[2px] bg-cyan-400 rounded-full shadow-[0_0_8px_rgba(6,182,212,0.8)]" />
               )}
@@ -169,7 +172,7 @@ export function Navbar({
         <div className="flex items-center gap-2.5 sm:gap-3">
           <SoundToggleButton variant="navbar" />
 
-          {/* Desktop Top-Right CTA: Connect With Me (Liquid Glass Pill) */}
+          {/* Desktop Top-Right CTA */}
           <div id="desktop-cta" className="hidden md:block">
             <LiquidGlassButton
               id="nav-connect-with-me"
@@ -188,20 +191,20 @@ export function Navbar({
             onClick={toggleMenu}
             aria-label="Toggle navigation menu"
             aria-expanded={menuOpen}
-            className="md:hidden flex flex-col justify-center items-center w-11 h-11 gap-[5px] cursor-pointer focus:outline-none z-40 bg-white/5 hover:bg-white/10 active:scale-95 rounded-lg border border-white/10 transition-all"
+            className="md:hidden flex flex-col justify-center items-center w-11 h-11 gap-[5px] cursor-pointer focus:outline-none z-40 bg-white/5 hover:bg-white/10 active:scale-95 rounded-lg border border-white/10 transition-[transform,background-color] duration-150"
           >
             <span
-              className={`w-5 h-[2px] bg-white transition-all duration-300 transform origin-center ${
+              className={`w-5 h-[2px] bg-white transition-transform duration-200 transform origin-center ${
                 menuOpen ? 'rotate-45 translate-y-[7px]' : ''
               }`}
             />
             <span
-              className={`w-5 h-[2px] bg-white transition-all duration-300 ${
+              className={`w-5 h-[2px] bg-white transition-opacity duration-150 ${
                 menuOpen ? 'opacity-0' : 'opacity-100'
               }`}
             />
             <span
-              className={`w-5 h-[2px] bg-white transition-all duration-300 transform origin-center ${
+              className={`w-5 h-[2px] bg-white transition-transform duration-200 transform origin-center ${
                 menuOpen ? '-rotate-45 -translate-y-[7px]' : ''
               }`}
             />
@@ -221,7 +224,7 @@ export function Navbar({
       {/* Mobile Menu Overlay */}
       <div
         id="mobile-nav-overlay"
-        className={`fixed inset-0 z-30 bg-black/95 backdrop-blur-xl flex flex-col justify-start sm:justify-center overflow-y-auto pt-24 pb-12 px-6 sm:px-8 gap-6 md:hidden transition-all duration-300 ${
+        className={`fixed inset-0 z-30 bg-black/95 sm:backdrop-blur-lg flex flex-col justify-start sm:justify-center overflow-y-auto pt-24 pb-12 px-6 sm:px-8 gap-6 md:hidden transition-opacity duration-150 touch-pan-y ${
           menuOpen
             ? 'opacity-100 pointer-events-auto'
             : 'opacity-0 pointer-events-none'
@@ -232,7 +235,7 @@ export function Navbar({
             key={item.id}
             href={`#${item.id}`}
             onClick={(e) => handleNavClick(item, e)}
-            className={`text-2xl font-semibold tracking-wide transition-colors ${
+            className={`text-2xl font-semibold tracking-wide transition-colors duration-150 ${
               item.isHome ? 'text-cyan-400' : 'text-white hover:text-cyan-300'
             }`}
           >
@@ -257,4 +260,4 @@ export function Navbar({
       </div>
     </>
   );
-}
+});

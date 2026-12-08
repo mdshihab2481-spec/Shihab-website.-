@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { User, ArrowRight, Sparkles, Terminal, Shield, CheckCircle2 } from 'lucide-react';
+import { User, ArrowRight, Shield } from 'lucide-react';
 
 export interface VisitorRecord {
   id: string;
@@ -12,17 +12,6 @@ interface IntroPageProps {
   onEnter: (visitorName: string) => void;
 }
 
-// Fallback initial seeds if offline or initial load
-const SEED_VISITORS: VisitorRecord[] = [
-  { id: '1', name: 'SHIHAB', initial: 'S' },
-  { id: '2', name: 'RAHIM', initial: 'R' },
-  { id: '3', name: 'AYAN', initial: 'A' },
-  { id: '4', name: 'NABIL', initial: 'N' },
-  { id: '5', name: 'MAYA', initial: 'M' },
-  { id: '6', name: 'JAMIL', initial: 'J' },
-  { id: '7', name: 'TARIQ', initial: 'T' },
-];
-
 export function IntroPage({ onEnter }: IntroPageProps) {
   const [name, setName] = useState(() => {
     try {
@@ -34,18 +23,6 @@ export function IntroPage({ onEnter }: IntroPageProps) {
       // ignore
     }
     return '';
-  });
-  const [visitors, setVisitors] = useState<VisitorRecord[]>(() => {
-    try {
-      const cached = localStorage.getItem('shihab_recent_visitors');
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {
-      // ignore
-    }
-    return SEED_VISITORS;
   });
   const [errorMsg, setErrorMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -62,31 +39,7 @@ export function IntroPage({ onEnter }: IntroPageProps) {
     };
   }, []);
 
-  // 1. Fetch shared website-wide visitor history from backend API
-  useEffect(() => {
-    let isMounted = true;
-    const fetchVisitors = async () => {
-      try {
-        const res = await fetch('/api/visitors');
-        if (res.ok) {
-          const data = await res.json();
-          if (isMounted && data.visitors && Array.isArray(data.visitors)) {
-            setVisitors(data.visitors);
-            localStorage.setItem('shihab_recent_visitors', JSON.stringify(data.visitors));
-          }
-        }
-      } catch (err) {
-        console.warn('Using local visitors cache:', err);
-      }
-    };
-
-    fetchVisitors();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  // 2. Focus the input on mount (with cursor placed at end if pre-filled)
+  // Focus input promptly on mount (with cursor at end if pre-filled)
   useEffect(() => {
     const timer = setTimeout(() => {
       if (inputRef.current) {
@@ -96,14 +49,13 @@ export function IntroPage({ onEnter }: IntroPageProps) {
           inputRef.current.setSelectionRange(len, len);
         }
       }
-    }, 450);
+    }, 150);
     return () => clearTimeout(timer);
   }, []);
 
-  // 3. Filter name input to English letters and spaces only
+  // Filter name input to English letters and spaces only
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
-    // Allow only English alphabet letters (A-Z, a-z) and spaces
     const filtered = val.replace(/[^a-zA-Z\s]/g, '');
 
     if (val !== filtered) {
@@ -116,7 +68,7 @@ export function IntroPage({ onEnter }: IntroPageProps) {
     setName(filtered);
   };
 
-  // 4. Subtle futuristic sound chime via Web Audio API
+  // Subtle futuristic sound chime via Web Audio API
   const playCyberChime = () => {
     try {
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
@@ -142,8 +94,8 @@ export function IntroPage({ onEnter }: IntroPageProps) {
     }
   };
 
-  // 5. Handle submission & transition
-  const handleEnter = async (e?: React.FormEvent) => {
+  // Handle submission & immediate transition to CreatorShowcase
+  const handleEnter = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (isSubmitting || isExiting) return;
 
@@ -157,61 +109,53 @@ export function IntroPage({ onEnter }: IntroPageProps) {
     setIsSubmitting(true);
     playCyberChime();
 
-    // Optimistically update visitor in local list & storage
-    const initial = trimmed.charAt(0).toUpperCase();
     const formattedName = trimmed.toUpperCase();
-    const newVisitor: VisitorRecord = {
-      id: Date.now().toString(),
-      name: formattedName,
-      initial,
-      timestamp: Date.now(),
-    };
 
-    const updatedList = [
-      newVisitor,
-      ...visitors.filter((v) => v.name.toUpperCase() !== formattedName),
-    ].slice(0, 30);
-
-    setVisitors(updatedList);
     try {
-      localStorage.setItem('shihab_recent_visitors', JSON.stringify(updatedList));
       localStorage.setItem('shihab_visitor_name', formattedName);
       localStorage.setItem('shihab_intro_seen', 'true');
     } catch {
       // ignore
     }
 
-    // Post to shared backend API asynchronously
+    // Post to shared backend API asynchronously without blocking UI transition
     fetch('/api/visitors', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: formattedName }),
     }).catch((err) => console.warn('Visitor sync note:', err));
 
-    // Smooth futuristic warp/exit transition
+    // Snappy GPU-composited exit transition
     setIsExiting(true);
     if (exitTimerRef.current) {
       clearTimeout(exitTimerRef.current);
     }
     exitTimerRef.current = setTimeout(() => {
       onEnter(formattedName);
-    }, 350);
+    }, 150);
   };
 
   return (
     <div
       id="intro-page-container"
-      className={`fixed inset-0 z-50 w-full h-full min-h-screen overflow-y-auto overflow-x-hidden bg-[#000000] text-white flex flex-col justify-center items-center transition-all duration-300 select-none ${
-        isExiting ? 'opacity-0 scale-[1.02] filter blur-sm pointer-events-none' : 'opacity-100 scale-100'
+      className={`fixed inset-0 z-50 w-full h-full min-h-[100dvh] overflow-y-auto overflow-x-hidden bg-[#000000] text-white flex flex-col justify-center items-center transition-[opacity,transform] duration-150 select-none touch-pan-y ${
+        isExiting ? 'opacity-0 scale-[1.015] pointer-events-none' : 'opacity-100 scale-100'
       }`}
     >
-      {/* Ambient Cyber Lighting Gradients */}
+      {/* Pre-faded Radial Ambient Lighting (zero CSS blur cost on mobile GPUs) */}
       <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
-        {/* Soft cyan radial glow center-left */}
-        <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] rounded-full bg-cyan-600/10 blur-[130px]" />
-        {/* Deep blue radial glow right */}
-        <div className="absolute bottom-1/4 right-1/4 translate-x-1/4 translate-y-1/4 w-[600px] h-[600px] rounded-full bg-blue-600/10 blur-[150px]" />
-        {/* Subtle grid pattern */}
+        <div
+          className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full"
+          style={{
+            background: 'radial-gradient(circle, rgba(6,182,212,0.12) 0%, transparent 65%)',
+          }}
+        />
+        <div
+          className="absolute bottom-1/4 right-1/4 translate-x-1/4 translate-y-1/4 w-[620px] h-[620px] rounded-full"
+          style={{
+            background: 'radial-gradient(circle, rgba(37,99,235,0.12) 0%, transparent 65%)',
+          }}
+        />
         <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_50%,black,transparent)] opacity-40" />
       </div>
 
@@ -223,46 +167,51 @@ export function IntroPage({ onEnter }: IntroPageProps) {
           id="intro-portrait-column"
           className="w-full lg:w-1/2 flex items-center justify-center relative group"
         >
-          {/* Subtle Ambient Halo behind portrait */}
-          <div className="absolute w-72 sm:w-96 h-72 sm:h-96 rounded-full bg-cyan-500/15 blur-[80px] pointer-events-none transition-transform duration-700 group-hover:scale-105" />
+          {/* Subtle Pre-Faded Ambient Halo behind portrait */}
+          <div
+            className="absolute w-80 sm:w-[440px] h-80 sm:h-[440px] rounded-full pointer-events-none"
+            style={{
+              background: 'radial-gradient(circle, rgba(6,182,212,0.18) 0%, transparent 68%)',
+            }}
+          />
 
           {/* Portrait Image Container with Edge Blending Masks */}
-          <div className="relative w-full max-w-[340px] sm:max-w-[420px] aspect-[9/14] sm:aspect-[9/13] rounded-3xl overflow-hidden border border-cyan-500/20 shadow-[0_0_50px_rgba(6,182,212,0.15)] bg-black/60 backdrop-blur-sm">
+          <div className="relative w-full max-w-[340px] sm:max-w-[420px] aspect-[9/14] sm:aspect-[9/13] rounded-3xl overflow-hidden border border-cyan-500/20 shadow-[0_0_40px_rgba(6,182,212,0.15)] bg-black/70">
             
-            {/* The Uploaded Image */}
             <img
               src="/intro_portrait.jpg"
               alt="Cyber hooded silhouette with glowing binary padlock"
-              className={`w-full h-full object-cover object-center transition-all duration-1000 ${
-                loadedImage ? 'opacity-100 scale-100' : 'opacity-0 scale-105'
+              decoding="async"
+              fetchPriority="high"
+              className={`w-full h-full object-cover object-center transition-opacity duration-300 ${
+                loadedImage ? 'opacity-100' : 'opacity-0'
               }`}
               onLoad={() => setLoadedImage(true)}
               referrerPolicy="no-referrer"
             />
 
-            {/* Seamless Vignette & Radial Edge Fade (blends cleanly into pure dark interface) */}
+            {/* Seamless Vignette & Radial Edge Fade */}
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_45%,rgba(0,0,0,0.85)_95%)] pointer-events-none" />
             <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/40 pointer-events-none" />
             <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/50 pointer-events-none" />
 
             {/* Futuristic Telemetry Details on Image Corners */}
-            <div className="absolute top-4 left-4 flex items-center gap-2 text-[10px] font-mono tracking-wider text-cyan-400/80 bg-black/60 px-2.5 py-1 rounded-full border border-cyan-500/30 backdrop-blur-md">
+            <div className="absolute top-4 left-4 flex items-center gap-2 text-[10px] font-mono tracking-wider text-cyan-400/80 bg-black/70 px-2.5 py-1 rounded-full border border-cyan-500/30 sm:backdrop-blur-md">
               <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
               <span>CORE // ONLINE</span>
             </div>
 
-            <div className="absolute bottom-4 right-4 text-[10px] font-mono tracking-widest text-slate-400/80 bg-black/60 px-2.5 py-1 rounded-full border border-slate-700/50 backdrop-blur-md">
+            <div className="absolute bottom-4 right-4 text-[10px] font-mono tracking-widest text-slate-400/80 bg-black/70 px-2.5 py-1 rounded-full border border-slate-700/50 sm:backdrop-blur-md">
               SHIHAB.NEXUS
             </div>
 
-            {/* Micro subtle binary matrix pulse overlay */}
             <div className="absolute bottom-4 left-4 text-[9px] font-mono text-cyan-400/40 select-none">
               01000001 01001001
             </div>
           </div>
         </div>
 
-        {/* RIGHT COLUMN: Welcome Form & Recent Visitors */}
+        {/* RIGHT COLUMN: Welcome Form & Message */}
         <div
           id="intro-content-column"
           className="w-full lg:w-1/2 flex flex-col justify-center max-w-lg"
@@ -276,7 +225,10 @@ export function IntroPage({ onEnter }: IntroPageProps) {
           {/* 2. Main Title */}
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white mb-3">
             What should I{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-400 drop-shadow-[0_0_20px_rgba(6,182,212,0.5)]">
+            <span
+              className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-400"
+              style={{ textShadow: '0 0 20px rgba(6,182,212,0.35)' }}
+            >
               call you?
             </span>
           </h1>
@@ -289,8 +241,8 @@ export function IntroPage({ onEnter }: IntroPageProps) {
           {/* 4. Single Name Input Form */}
           <form onSubmit={handleEnter} className="space-y-4">
             <div className="relative group">
-              <div className="flex items-center w-full bg-slate-900/60 hover:bg-slate-900/80 border border-slate-800 focus-within:border-cyan-400/80 focus-within:shadow-[0_0_25px_rgba(6,182,212,0.25)] rounded-2xl px-4 py-3.5 transition-all duration-300 backdrop-blur-md">
-                <User className="w-5 h-5 text-slate-500 group-focus-within:text-cyan-400 transition-colors mr-3 shrink-0" />
+              <div className="flex items-center w-full bg-slate-900/75 hover:bg-slate-900/85 border border-slate-800 focus-within:border-cyan-400/80 focus-within:shadow-[0_0_20px_rgba(6,182,212,0.25)] rounded-2xl px-4 py-3.5 transition-colors duration-150 sm:backdrop-blur-md">
+                <User className="w-5 h-5 text-slate-500 group-focus-within:text-cyan-400 transition-colors duration-150 mr-3 shrink-0" />
                 <input
                   ref={inputRef}
                   id="visitor-name-input"
@@ -305,9 +257,8 @@ export function IntroPage({ onEnter }: IntroPageProps) {
                 />
               </div>
 
-              {/* Error or validation message */}
               {errorMsg && (
-                <p className="text-xs font-mono text-cyan-400 mt-2 px-1 flex items-center gap-1.5 animate-fadeIn">
+                <p className="text-xs font-mono text-cyan-400 mt-2 px-1 flex items-center gap-1.5">
                   <span className="inline-block w-1 h-1 rounded-full bg-cyan-400 animate-ping" />
                   {errorMsg}
                 </p>
@@ -319,14 +270,13 @@ export function IntroPage({ onEnter }: IntroPageProps) {
               id="intro-enter-button"
               type="submit"
               disabled={isSubmitting}
-              className="w-full relative group overflow-hidden rounded-2xl p-[1px] focus:outline-none transition-transform duration-200 active:scale-[0.98]"
+              className="w-full relative group overflow-hidden rounded-2xl p-[1px] focus:outline-none transition-transform duration-100 active:scale-[0.98]"
             >
-              {/* Vibrant Cyan-Blue Gradient Border Glow */}
-              <div className="absolute inset-0 bg-gradient-to-r from-cyan-500 via-sky-400 to-blue-600 rounded-2xl opacity-80 group-hover:opacity-100 blur-sm transition-opacity" />
+              <div className="absolute inset-0 bg-gradient-to-r from-cyan-500 via-sky-400 to-blue-600 rounded-2xl opacity-80 group-hover:opacity-100 transition-opacity duration-150" />
               
-              <div className="relative w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-[#031525] via-[#02182b] to-[#011425] border border-cyan-400/60 text-white font-medium flex items-center justify-center gap-2 group-hover:bg-cyan-950/40 transition-all duration-300 shadow-[0_0_25px_rgba(6,182,212,0.3)] group-hover:shadow-[0_0_35px_rgba(6,182,212,0.5)]">
+              <div className="relative w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-[#031525] via-[#02182b] to-[#011425] border border-cyan-400/60 text-white font-medium flex items-center justify-center gap-2 group-hover:bg-cyan-950/40 transition-colors duration-150 shadow-[0_0_22px_rgba(6,182,212,0.28)]">
                 <span className="tracking-wide text-base font-semibold text-cyan-100 group-hover:text-white flex items-center gap-2">
-                  <ArrowRight className="w-4 h-4 text-cyan-400 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="w-4 h-4 text-cyan-400 group-hover:translate-x-1 transition-transform duration-150" />
                   Enter
                 </span>
                 {isSubmitting && (
@@ -338,9 +288,12 @@ export function IntroPage({ onEnter }: IntroPageProps) {
 
           {/* 5. WELCOME MESSAGE SECTION */}
           <div id="intro-welcome-section" className="mt-10 pt-6 border-t border-slate-800/80">
-            <div className="relative overflow-hidden rounded-2xl border border-cyan-500/25 bg-slate-900/50 backdrop-blur-md px-5 py-4 text-center shadow-[0_0_24px_rgba(6,182,212,0.12)]">
+            <div className="relative overflow-hidden rounded-2xl border border-cyan-500/25 bg-slate-900/65 sm:backdrop-blur-md px-5 py-4 text-center shadow-[0_0_20px_rgba(6,182,212,0.12)]">
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-cyan-500/5 via-sky-400/10 to-blue-500/5" />
-              <p className="relative text-sm sm:text-base font-medium tracking-wide text-cyan-100 drop-shadow-[0_0_12px_rgba(34,211,238,0.28)]">
+              <p
+                className="relative text-sm sm:text-base font-medium tracking-wide text-cyan-100"
+                style={{ textShadow: '0 0 12px rgba(34,211,238,0.28)' }}
+              >
                 Welcome to our website 🤗
               </p>
             </div>

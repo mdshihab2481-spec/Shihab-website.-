@@ -1,15 +1,12 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import {
   ArrowLeft,
   Sparkles,
-  Share2,
   Compass,
   Layers,
   Terminal,
   Shield,
   Send,
-  MessageSquare,
-  Globe,
   Radio,
   ExternalLink,
   Check,
@@ -91,7 +88,6 @@ export function ConnectPage({
   onOpenSkills,
   onOpenProjects,
 }: ConnectPageProps) {
-  // Staged entrance animation sequence
   const [stage, setStage] = useState<number>(0);
   const [isExiting, setIsExiting] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -99,18 +95,12 @@ export function ConnectPage({
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    // Cinematic entrance sequencing:
-    // 1. Background image & Back button
-    // 2. Title & Narrative text
-    // 3. Prominent "CONNECT WITH ME" animated action button
-    // 4. Social media direct telemetry grid
-    // 5. Bottom action options & status bar
     const timers: ReturnType<typeof setTimeout>[] = [
-      setTimeout(() => setStage(1), 80),   // Stage 1: Background & Navigation
-      setTimeout(() => setStage(2), 400),  // Stage 2: Eyebrow, Title & Text
-      setTimeout(() => setStage(3), 750),  // Stage 3: Animated Action Button
-      setTimeout(() => setStage(4), 1050), // Stage 4: Social Deck & Channels
-      setTimeout(() => setStage(5), 1350), // Stage 5: Bottom Navigation
+      setTimeout(() => setStage(1), 16),
+      setTimeout(() => setStage(2), 45),
+      setTimeout(() => setStage(3), 80),
+      setTimeout(() => setStage(4), 120),
+      setTimeout(() => setStage(5), 165),
     ];
 
     return () => {
@@ -124,7 +114,17 @@ export function ConnectPage({
     };
   }, []);
 
-  // Keyboard shortcut to return home
+  const handleBackWithAnimation = useCallback(() => {
+    if (isExiting) return;
+    setIsExiting(true);
+    if (exitTimerRef.current) {
+      clearTimeout(exitTimerRef.current);
+    }
+    exitTimerRef.current = setTimeout(() => {
+      onBack();
+    }, 130);
+  }, [isExiting, onBack]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -133,17 +133,7 @@ export function ConnectPage({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
-
-  const handleBackWithAnimation = () => {
-    setIsExiting(true);
-    if (exitTimerRef.current) {
-      clearTimeout(exitTimerRef.current);
-    }
-    exitTimerRef.current = setTimeout(() => {
-      onBack();
-    }, 400);
-  };
+  }, [handleBackWithAnimation]);
 
   const handleCopyEmail = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -158,30 +148,28 @@ export function ConnectPage({
   return (
     <div
       id="connect-page-root"
-      className={`fixed inset-0 z-50 w-full h-full overflow-y-auto overflow-x-hidden bg-[#020617] text-white select-none transition-opacity duration-500 ${
-        isExiting ? 'opacity-0' : 'opacity-100'
+      className={`fixed inset-0 z-50 w-full h-full overflow-y-auto overflow-x-hidden bg-[#020617] text-white select-none transition-opacity duration-150 touch-pan-y ${
+        isExiting ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
       {/* 1. Full-Page Cinematic Background Image */}
       <div
         id="connect-bg-container"
-        className="fixed inset-0 w-full h-full pointer-events-none transition-transform duration-1000 ease-out -z-10"
+        className="fixed inset-0 w-full h-full pointer-events-none -z-10 transition-[opacity,transform] duration-300 ease-out"
         style={{
-          transform: stage >= 1 ? 'scale(1)' : 'scale(1.06)',
+          transform: stage >= 1 ? 'translate3d(0,0,0) scale(1)' : 'translate3d(0,0,0) scale(1.03)',
           opacity: stage >= 1 ? 1 : 0,
-          transition:
-            'opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 1.3s cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >
         <img
           id="connect-bg-image"
           src="/connect_bg.jpg"
           alt="Glowing celestial Earth globe floating above illuminated coastal city skyline at night"
+          decoding="async"
           className="w-full h-full object-cover object-center md:object-[50%_center]"
           referrerPolicy="no-referrer"
         />
 
-        {/* Sophisticated Atmosphere Overlays for Contrast and Focus */}
         <div
           id="connect-bg-gradient"
           className="absolute inset-0 bg-gradient-to-t from-[#020617] via-[#020617]/70 to-[#020617]/50 md:bg-gradient-to-b md:from-[#020617]/80 md:via-[#020617]/55 md:to-[#020617]/85"
@@ -190,33 +178,30 @@ export function ConnectPage({
           id="connect-bg-vignette"
           className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(2,6,23,0.85)_100%)]"
         />
-
-        {/* Ambient Subtle Cyber Grid Texture */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#38bdf806_1px,transparent_1px),linear-gradient(to_bottom,#38bdf806_1px,transparent_1px)] bg-[size:4.5rem_4.5rem] opacity-35 pointer-events-none" />
       </div>
 
-      {/* 2. Top Navigation Bar: Back Button & Telemetry */}
+      {/* 2. Top Navigation Bar */}
       <header
         id="connect-top-bar"
-        className={`fixed top-0 left-0 right-0 z-30 px-4 sm:px-8 py-3.5 sm:py-5 flex items-center justify-between transition-all duration-700 ${
-          stage >= 1 ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
+        className={`fixed top-0 left-0 right-0 z-30 px-4 sm:px-8 py-3.5 sm:py-5 flex items-center justify-between transition-[opacity,transform] duration-200 ${
+          stage >= 1 ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'
         }`}
       >
         <button
           id="connect-back-btn"
           type="button"
           onClick={handleBackWithAnimation}
-          className="liquid-glass-pill group/back flex items-center gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-medium tracking-wide text-white transition-all cursor-pointer"
+          className="liquid-glass-pill group/back flex items-center gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-medium tracking-wide text-white cursor-pointer"
           title="Return to home page [ESC]"
         >
-          <ArrowLeft className="w-4 h-4 text-cyan-400 group-hover/back:-translate-x-1 transition-transform duration-200" />
+          <ArrowLeft className="w-4 h-4 text-cyan-400 group-hover/back:-translate-x-1 transition-transform duration-150" />
           <span className="font-mono text-xs uppercase tracking-widest text-slate-200 group-hover/back:text-white">
             Back to Nexus
           </span>
         </button>
 
-        {/* Uplink Indicator Pill */}
-        <div className="hidden sm:flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-black/45 border border-cyan-500/20 backdrop-blur-md text-[11px] font-mono text-cyan-300/85 shadow-[0_0_15px_rgba(56,189,248,0.12)]">
+        <div className="hidden sm:flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-black/50 border border-cyan-500/20 sm:backdrop-blur-md text-[11px] font-mono text-cyan-300/85 shadow-[0_0_15px_rgba(56,189,248,0.12)]">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-400" />
@@ -227,13 +212,11 @@ export function ConnectPage({
 
       {/* 3. Main Content Container */}
       <main className="relative min-h-screen flex flex-col justify-start px-4 sm:px-10 md:px-14 lg:px-20 pt-20 sm:pt-28 pb-20 max-w-7xl mx-auto">
-        {/* Title & Introduction Section */}
         <div className="w-full max-w-3xl mb-8 sm:mb-10">
-          {/* Section Eyebrow */}
           <div
             id="connect-eyebrow"
-            className={`flex items-center gap-2.5 mb-3 sm:mb-4 transition-all duration-700 ease-out ${
-              stage >= 2 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+            className={`flex items-center gap-2.5 mb-3 sm:mb-4 transition-[opacity,transform] duration-200 ease-out ${
+              stage >= 2 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
             }`}
           >
             <div className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]" />
@@ -242,22 +225,20 @@ export function ConnectPage({
             </span>
           </div>
 
-          {/* Title: LET'S CONNECT */}
           <h1
             id="connect-main-title"
-            className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-white mb-4 sm:mb-6 transition-all duration-700 ease-out ${
-              stage >= 2 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+            className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-white mb-4 sm:mb-6 transition-[opacity,transform] duration-200 ease-out ${
+              stage >= 2 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
             }`}
             style={{ fontFamily: 'var(--font-heading)' }}
           >
             LET'S CONNECT
           </h1>
 
-          {/* Narrative Text */}
           <div
             id="connect-intro-text"
-            className={`space-y-4 transition-all duration-700 ease-out ${
-              stage >= 2 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+            className={`space-y-4 transition-[opacity,transform] duration-200 ease-out ${
+              stage >= 2 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
             }`}
           >
             <p className="text-slate-200 text-base sm:text-lg md:text-xl font-light leading-relaxed">
@@ -269,42 +250,35 @@ export function ConnectPage({
           </div>
         </div>
 
-        {/* 4. Prominent Visually Attractive Animated Action Button: CONNECT WITH ME */}
+        {/* 4. Prominent Animated Action Button: CONNECT WITH ME */}
         <div
           id="connect-cta-container"
-          className={`mb-12 transition-all duration-700 ease-out ${
-            stage >= 3 ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-8 scale-95'
+          className={`mb-12 transition-[opacity,transform] duration-200 ease-out ${
+            stage >= 3 ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-3 scale-95'
           }`}
         >
           <div className="inline-block relative group">
-            {/* Ambient Multi-Layer Glowing Radial Aura */}
-            <div className="absolute -inset-1.5 bg-gradient-to-r from-cyan-500/50 via-sky-400/40 to-blue-600/50 rounded-full blur-xl opacity-70 group-hover:opacity-100 group-hover:blur-2xl transition-all duration-500 animate-pulse pointer-events-none" />
+            <div className="hidden sm:block absolute -inset-1.5 bg-gradient-to-r from-cyan-500/45 via-sky-400/35 to-blue-600/45 rounded-full blur-lg opacity-65 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none" />
 
-            {/* Glowing Action Button */}
             <button
               id="connect-with-me-action-btn"
               type="button"
               onClick={onOpenSocials}
-              className="relative flex items-center gap-2.5 sm:gap-3.5 px-5 sm:px-9 py-3.5 sm:py-4.5 rounded-full bg-black/60 hover:bg-black/75 border border-cyan-400/60 hover:border-cyan-300 text-white font-medium tracking-wide shadow-[0_0_30px_rgba(56,189,248,0.35)] hover:shadow-[0_0_50px_rgba(56,189,248,0.55)] backdrop-blur-2xl transition-all duration-300 transform group-hover:-translate-y-1 group-active:translate-y-0 cursor-pointer overflow-hidden"
+              className="relative flex items-center gap-2.5 sm:gap-3.5 px-5 sm:px-9 py-3.5 sm:py-4.5 rounded-full bg-black/75 sm:bg-black/60 hover:bg-black/80 border border-cyan-400/60 hover:border-cyan-300 text-white font-medium tracking-wide shadow-[0_0_24px_rgba(56,189,248,0.3)] sm:backdrop-blur-xl transition-transform duration-150 sm:group-hover:-translate-y-1 active:scale-[0.97] cursor-pointer overflow-hidden"
             >
-              {/* Internal Specular Highlight Bar */}
               <div className="absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-cyan-300/80 to-transparent" />
               
-              {/* Animated Light Sweep Effect */}
-              <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 to-transparent pointer-events-none" />
+              <div className="hidden sm:block absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/10 to-transparent pointer-events-none" />
 
-              {/* Pulsing Beacon Icon */}
-              <div className="relative flex items-center justify-center w-8 h-8 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 shadow-[0_0_15px_rgba(56,189,248,0.4)] group-hover:scale-110 transition-transform">
+              <div className="relative flex items-center justify-center w-8 h-8 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 shadow-[0_0_12px_rgba(56,189,248,0.35)] group-hover:scale-105 transition-transform duration-150">
                 <Radio className="w-4 h-4 animate-pulse text-cyan-200" />
               </div>
 
-              {/* Text Label */}
-              <span className="text-sm sm:text-base font-semibold tracking-widest uppercase text-cyan-100 group-hover:text-white transition-colors">
+              <span className="text-sm sm:text-base font-semibold tracking-widest uppercase text-cyan-100 group-hover:text-white transition-colors duration-150">
                 CONNECT WITH ME
               </span>
 
-              {/* Arrow Indicator */}
-              <div className="w-6 h-6 rounded-full bg-cyan-400/10 flex items-center justify-center text-cyan-400 group-hover:translate-x-1 transition-transform">
+              <div className="w-6 h-6 rounded-full bg-cyan-400/10 flex items-center justify-center text-cyan-400 group-hover:translate-x-1 transition-transform duration-150">
                 &rarr;
               </div>
             </button>
@@ -317,34 +291,29 @@ export function ConnectPage({
         {/* 5. Quick Interactive Social Cards Grid */}
         <div
           id="connect-social-grid"
-          className={`grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 w-full mb-12 transition-all duration-700 ease-out ${
-            stage >= 4 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+          className={`grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 w-full mb-12 transition-[opacity,transform] duration-200 ease-out ${
+            stage >= 4 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
           }`}
         >
-          {SOCIAL_QUICK_LINKS.map((item, index) => (
+          {SOCIAL_QUICK_LINKS.map((item) => (
             <a
               key={item.name}
               id={`connect-card-${item.name.toLowerCase()}`}
               href={item.link}
               target="_blank"
               rel="noopener noreferrer"
-              className={`group relative rounded-2xl p-5 border ${item.badgeBorder} bg-black/45 hover:bg-black/65 backdrop-blur-xl transition-all duration-500 hover:-translate-y-1.5 cursor-pointer shadow-[0_8px_30px_rgba(0,0,0,0.6)] hover:shadow-[0_12px_40px_rgba(56,189,248,0.18)] flex flex-col justify-between overflow-hidden no-underline`}
-              style={{
-                transitionDelay: `${index * 50}ms`,
-              }}
+              className={`group relative rounded-2xl p-5 border ${item.badgeBorder} bg-black/65 md:bg-black/45 md:hover:bg-black/65 md:backdrop-blur-xl transition-[transform,border-color] duration-150 md:hover:-translate-y-1.5 active:scale-[0.98] cursor-pointer shadow-[0_8px_24px_rgba(0,0,0,0.6)] flex flex-col justify-between overflow-hidden no-underline`}
             >
-              {/* Top Glass Specular Line */}
-              <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent opacity-50 group-hover:opacity-100 transition-opacity" />
+              <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent opacity-50 group-hover:opacity-100 transition-opacity duration-150" />
 
-              {/* Ambient Glow */}
               <div
-                className="absolute -top-10 -right-10 w-28 h-28 rounded-full blur-2xl opacity-15 group-hover:opacity-35 transition-opacity"
+                className="hidden sm:block absolute -top-10 -right-10 w-28 h-28 rounded-full blur-2xl opacity-15 group-hover:opacity-35 transition-opacity duration-200"
                 style={{ background: item.glowColor }}
               />
 
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <div className="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center text-cyan-300 group-hover:scale-105 transition-transform shadow-[0_0_12px_rgba(56,189,248,0.15)]">
+                  <div className="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center text-cyan-300 group-hover:scale-105 transition-transform duration-150">
                     {item.iconSvg}
                   </div>
                   <span className="font-mono text-[10px] tracking-widest text-cyan-400/70">
@@ -355,14 +324,14 @@ export function ConnectPage({
                 <div className="text-[10px] font-mono tracking-widest text-slate-400 uppercase">
                   {item.category}
                 </div>
-                <h3 className="text-base font-medium text-white group-hover:text-cyan-200 transition-colors">
+                <h3 className="text-base font-medium text-white group-hover:text-cyan-200 transition-colors duration-150">
                   {item.name}
                 </h3>
               </div>
 
               <div className="mt-4 pt-2.5 border-t border-white/5 flex items-center justify-between text-[11px] font-mono text-neutral-400">
                 <span className="text-cyan-400/70">Tap to View</span>
-                <ExternalLink className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 group-hover:text-cyan-300 transition-all" />
+                <ExternalLink className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 group-hover:text-cyan-300 transition-opacity duration-150" />
               </div>
             </a>
           ))}
@@ -371,8 +340,8 @@ export function ConnectPage({
         {/* Email Direct Uplink Quick Box */}
         <div
           id="connect-email-pill"
-          className={`w-full max-w-xl p-4 sm:p-5 rounded-2xl border border-cyan-500/25 bg-black/40 backdrop-blur-xl mb-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 transition-all duration-700 ease-out ${
-            stage >= 4 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+          className={`w-full max-w-xl p-4 sm:p-5 rounded-2xl border border-cyan-500/25 bg-black/60 md:bg-black/40 md:backdrop-blur-xl mb-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 transition-[opacity,transform] duration-200 ease-out ${
+            stage >= 4 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
           }`}
         >
           <div className="flex items-center gap-3">
@@ -392,7 +361,7 @@ export function ConnectPage({
           <button
             type="button"
             onClick={handleCopyEmail}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/30 text-xs font-mono text-cyan-300 hover:text-cyan-100 transition-all cursor-pointer shrink-0"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/30 text-xs font-mono text-cyan-300 hover:text-cyan-100 transition-colors duration-150 active:scale-95 cursor-pointer shrink-0"
           >
             {copiedEmail ? (
               <>
@@ -411,8 +380,8 @@ export function ConnectPage({
         {/* 6. Bottom Navigation Actions */}
         <div
           id="connect-bottom-actions"
-          className={`flex flex-wrap items-center gap-3 transition-all duration-700 ease-out ${
-            stage >= 5 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+          className={`flex flex-wrap items-center gap-3 transition-[opacity,transform] duration-200 ease-out ${
+            stage >= 5 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
           }`}
         >
           <LiquidGlassButton
@@ -455,11 +424,11 @@ export function ConnectPage({
         </div>
       </main>
 
-      {/* 7. Ambient Telemetry Status Bar at Bottom */}
+      {/* 7. Ambient Telemetry Status Bar */}
       <footer
         id="connect-footer-telemetry"
-        className={`fixed bottom-0 left-0 right-0 z-20 px-4 sm:px-8 py-2.5 sm:py-3 bg-black/60 backdrop-blur-md border-t border-white/5 flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-neutral-400 transition-all duration-700 ${
-          stage >= 5 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+        className={`fixed bottom-0 left-0 right-0 z-20 px-4 sm:px-8 py-2.5 sm:py-3 bg-black/75 sm:bg-black/60 sm:backdrop-blur-md border-t border-white/5 flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-neutral-400 transition-[opacity,transform] duration-200 ${
+          stage >= 5 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
         }`}
       >
         <div className="flex items-center gap-2 truncate">

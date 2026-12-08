@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, memo } from 'react';
 import { motion } from 'motion/react';
 import { Volume2, VolumeX } from 'lucide-react';
 import {
@@ -11,7 +11,9 @@ interface SoundToggleButtonProps {
   variant?: 'navbar' | 'floating';
 }
 
-export function SoundToggleButton({ variant = 'navbar' }: SoundToggleButtonProps) {
+export const SoundToggleButton = memo(function SoundToggleButton({
+  variant = 'navbar',
+}: SoundToggleButtonProps) {
   const [enabled, setEnabled] = useState<boolean>(() => isSoundEnabled());
 
   useEffect(() => {
@@ -38,18 +40,18 @@ export function SoundToggleButton({ variant = 'navbar' }: SoundToggleButtonProps
       title={enabled ? 'UI Sound: ON (Click to mute)' : 'UI Sound: MUTED (Click to enable)'}
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.94 }}
-      transition={{ type: 'spring', stiffness: 420, damping: 26 }}
-      className={`${positioningClasses} group inline-flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 rounded-full backdrop-blur-md border transition-all duration-300 cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
+      transition={{ type: 'spring', stiffness: 460, damping: 28 }}
+      className={`${positioningClasses} group inline-flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 rounded-full sm:backdrop-blur-md border transition-colors duration-150 cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black touch-manipulation ${
         enabled
-          ? 'bg-cyan-950/55 border-cyan-400/60 text-cyan-200 shadow-[0_0_18px_rgba(34,211,238,0.32),inset_0_1px_1px_rgba(255,255,255,0.25)] hover:border-cyan-300 hover:shadow-[0_0_24px_rgba(34,211,238,0.48)]'
-          : 'bg-slate-950/65 border-white/15 text-slate-400 hover:text-slate-200 hover:border-white/30 shadow-[0_6px_20px_rgba(0,0,0,0.55),inset_0_1px_1px_rgba(255,255,255,0.12)]'
+          ? 'bg-cyan-950/65 border-cyan-400/60 text-cyan-200 shadow-[0_0_16px_rgba(34,211,238,0.28)] hover:border-cyan-300'
+          : 'bg-slate-950/75 border-white/15 text-slate-400 hover:text-slate-200 hover:border-white/30 shadow-[0_4px_16px_rgba(0,0,0,0.5)]'
       }`}
     >
       {enabled ? (
-        <Volume2 className="w-4 h-4 text-cyan-300 drop-shadow-[0_0_6px_rgba(34,211,238,0.65)]" />
+        <Volume2 className="w-4 h-4 text-cyan-300" />
       ) : (
-        <VolumeX className="w-4 h-4 text-slate-400 group-hover:text-slate-200 transition-colors" />
+        <VolumeX className="w-4 h-4 text-slate-400 group-hover:text-slate-200 transition-colors duration-150" />
       )}
     </motion.button>
   );
-}
+});

@@ -135,15 +135,15 @@ export function ConnectModal({ isOpen, onClose }: ConnectModalProps) {
     };
   }, []);
 
-  // Smooth Mount / Unmount animation transitions
+  // Snappy Mount / Unmount animation transitions
   useEffect(() => {
     if (isOpen) {
       setMounted(true);
-      const timer = setTimeout(() => setVisible(true), 20);
-      return () => clearTimeout(timer);
+      const raf = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(raf);
     } else {
       setVisible(false);
-      const timer = setTimeout(() => setMounted(false), 280);
+      const timer = setTimeout(() => setMounted(false), 150);
       return () => clearTimeout(timer);
     }
   }, [isOpen]);
@@ -189,31 +189,31 @@ export function ConnectModal({ isOpen, onClose }: ConnectModalProps) {
   return (
     <div
       id="connect-modal-root"
-      className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 md:p-8 transition-opacity duration-300 ${
+      className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 md:p-8 transition-opacity duration-150 ${
         visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
       }`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="connect-modal-title"
     >
-      {/* 1. Backdrop with high-tech blur */}
+      {/* 1. Backdrop (lightweight on mobile, blurred on desktop) */}
       <div
         id="connect-modal-backdrop"
         onClick={onClose}
-        className={`fixed inset-0 bg-black/80 backdrop-blur-xl transition-opacity duration-300 ${
+        className={`fixed inset-0 bg-black/85 md:backdrop-blur-md transition-opacity duration-150 ${
           visible ? 'opacity-100' : 'opacity-0'
         }`}
         style={{
           background:
-            'radial-gradient(ellipse at center, rgba(6, 18, 36, 0.78) 0%, rgba(3, 7, 18, 0.94) 100%)',
+            'radial-gradient(ellipse at center, rgba(6, 18, 36, 0.85) 0%, rgba(3, 7, 18, 0.96) 100%)',
         }}
       />
 
       {/* 2. Main Cyber Modal Dialog Panel */}
       <div
         id="connect-modal-panel"
-        className={`relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl sm:rounded-3xl border border-sky-500/25 bg-[#070e1b]/92 text-white shadow-[0_0_60px_rgba(56,189,248,0.18)] overflow-hidden z-10 backdrop-blur-2xl transition-all duration-300 transform ${
-          visible ? 'scale-100 translate-y-0 opacity-100' : 'scale-95 translate-y-4 opacity-0'
+        className={`relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl sm:rounded-3xl border border-sky-500/25 bg-[#070e1b]/95 md:backdrop-blur-xl text-white shadow-[0_0_50px_rgba(56,189,248,0.16)] overflow-hidden z-10 transition-[transform,opacity] duration-150 ${
+          visible ? 'scale-100 translate-y-0 opacity-100' : 'scale-95 translate-y-2 opacity-0'
         }`}
       >
         {/* Top Glowing Edge Line */}
@@ -260,16 +260,16 @@ export function ConnectModal({ isOpen, onClose }: ConnectModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close connect modal"
-            className="rounded-full p-2 sm:p-2.5 text-neutral-400 hover:text-white bg-white/5 hover:bg-white/15 border border-white/10 transition-colors cursor-pointer shrink-0 group focus:outline-none focus:ring-2 focus:ring-cyan-400"
+            className="rounded-full p-2 sm:p-2.5 text-neutral-400 hover:text-white bg-white/5 hover:bg-white/15 border border-white/10 transition-colors duration-150 cursor-pointer shrink-0 group focus:outline-none focus:ring-2 focus:ring-cyan-400"
           >
-            <X className="w-5 h-5 transition-transform group-hover:rotate-90 duration-200" />
+            <X className="w-5 h-5 transition-transform group-hover:rotate-90 duration-150" />
           </button>
         </div>
 
         {/* Scrollable Accounts Grid Area */}
         <div
           id="connect-modal-body"
-          className="p-3.5 sm:p-6 md:p-8 overflow-y-auto custom-scrollbar flex-1 space-y-4 sm:space-y-6"
+          className="p-3.5 sm:p-6 md:p-8 overflow-y-auto custom-scrollbar flex-1 space-y-4 sm:space-y-6 touch-pan-y"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4.5">
             {SOCIAL_ACCOUNTS.map((account) => {
@@ -281,11 +281,11 @@ export function ConnectModal({ isOpen, onClose }: ConnectModalProps) {
                   key={account.id}
                   id={`social-card-${account.id}`}
                   onClick={() => handleOpenLink(account.profileUrl)}
-                  className="group relative rounded-xl sm:rounded-2xl border border-white/10 hover:border-cyan-400/50 bg-gradient-to-br from-white/[0.04] to-white/[0.01] hover:from-cyan-950/20 hover:to-transparent p-3.5 sm:p-5 transition-all duration-300 cursor-pointer shadow-lg hover:shadow-[0_0_24px_rgba(56,189,248,0.18)] flex flex-col justify-between overflow-hidden"
+                  className="group relative rounded-xl sm:rounded-2xl border border-white/10 hover:border-cyan-400/50 bg-gradient-to-br from-white/[0.04] to-white/[0.01] hover:from-cyan-950/20 hover:to-transparent p-3.5 sm:p-5 transition-colors duration-150 cursor-pointer shadow-lg flex flex-col justify-between overflow-hidden"
                 >
-                  {/* Ambient corner glow on hover */}
+                  {/* Ambient corner glow on desktop hover */}
                   <div
-                    className="pointer-events-none absolute -right-10 -top-10 w-28 h-28 rounded-full blur-2xl transition-opacity duration-300 opacity-0 group-hover:opacity-40"
+                    className="hidden sm:block pointer-events-none absolute -right-10 -top-10 w-28 h-28 rounded-full blur-2xl transition-opacity duration-200 opacity-0 group-hover:opacity-40"
                     style={{ backgroundColor: account.accentColor }}
                   />
 
@@ -293,7 +293,7 @@ export function ConnectModal({ isOpen, onClose }: ConnectModalProps) {
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <div className="flex items-center gap-3">
                       <div
-                        className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center border transition-transform duration-300 group-hover:scale-105 shrink-0"
+                        className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center border transition-transform duration-150 group-hover:scale-105 shrink-0"
                         style={{
                           backgroundColor: account.badgeBg,
                           borderColor: account.badgeBorder,
@@ -307,7 +307,7 @@ export function ConnectModal({ isOpen, onClose }: ConnectModalProps) {
                         <span className="text-[10px] sm:text-[11px] font-mono tracking-wider text-neutral-400 uppercase block">
                           {account.category}
                         </span>
-                        <h3 className="text-base sm:text-lg font-medium text-white group-hover:text-cyan-300 transition-colors">
+                        <h3 className="text-base sm:text-lg font-medium text-white group-hover:text-cyan-300 transition-colors duration-150">
                           {account.name}
                         </h3>
                       </div>
@@ -327,7 +327,7 @@ export function ConnectModal({ isOpen, onClose }: ConnectModalProps) {
                       type="button"
                       onClick={(e) => handleCopy(e, account.id, account.username)}
                       title="Copy username"
-                      className="p-1 rounded text-neutral-400 hover:text-white hover:bg-white/10 transition-colors shrink-0"
+                      className="p-1 rounded text-neutral-400 hover:text-white hover:bg-white/10 transition-colors duration-150 shrink-0"
                     >
                       {isCopied ? (
                         <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -345,7 +345,7 @@ export function ConnectModal({ isOpen, onClose }: ConnectModalProps) {
                         e.stopPropagation();
                         handleOpenLink(account.profileUrl);
                       }}
-                      className="liquid-glass-pill flex-1 inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer group/btn"
+                      className="liquid-glass-pill flex-1 inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors duration-150 cursor-pointer group/btn"
                     >
                       <span className="relative z-10 text-white group-hover/btn:text-cyan-200 transition-colors whitespace-nowrap">Open Profile</span>
                       <ExternalLink className="w-3.5 h-3.5 relative z-10 text-cyan-300 opacity-85 group-hover/btn:opacity-100 shrink-0" />
@@ -355,7 +355,7 @@ export function ConnectModal({ isOpen, onClose }: ConnectModalProps) {
                       type="button"
                       onClick={(e) => handleCopy(e, account.id, account.profileUrl)}
                       title="Copy profile link"
-                      className="liquid-glass-pill inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-mono transition-colors cursor-pointer group/btn shrink-0"
+                      className="liquid-glass-pill inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-mono transition-colors duration-150 cursor-pointer group/btn shrink-0"
                     >
                       {isCopied ? (
                         <span className="relative z-10 flex items-center gap-1">
@@ -403,7 +403,7 @@ export function ConnectModal({ isOpen, onClose }: ConnectModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="liquid-glass-pill px-4 py-1.5 text-white text-xs transition-colors cursor-pointer font-mono"
+            className="liquid-glass-pill px-4 py-1.5 text-white text-xs transition-colors duration-150 cursor-pointer font-mono"
           >
             <span className="relative z-10 text-slate-200 hover:text-white">Close Gateway [ESC]</span>
           </button>
