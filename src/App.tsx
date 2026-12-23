@@ -11,6 +11,7 @@ import { ConnectPage } from './components/ConnectPage';
 import { SocialsPage } from './components/SocialsPage';
 import { IntroPage } from './components/IntroPage';
 import { CreatorShowcase } from './components/CreatorShowcase';
+import { IntroGate } from './components/IntroGate';
 import {
   ScrollProgressControls,
   type PortfolioPageKey,
@@ -21,7 +22,7 @@ import { motion } from 'motion/react';
 import { ToastViewport } from './components/ToastViewport';
 import { InteractiveEffectsOverlay } from './components/InteractiveEffectsOverlay';
 
-type EntryStage = 'intro' | 'showcase' | 'home';
+type EntryStage = 'intro' | 'gate' | 'showcase' | 'home';
 
 export default function App() {
   const [entryStage, setEntryStage] = useState<EntryStage>('intro');
@@ -74,10 +75,14 @@ export default function App() {
 
   const handleEnterFromIntro = useCallback((enteredName: string) => {
     setVisitorName(enteredName);
-    setEntryStage('showcase');
+    setEntryStage('gate');
     if (window.location.hash === '#intro') {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
     }
+  }, []);
+
+  const handleEnterFromGate = useCallback(() => {
+    setEntryStage('showcase');
   }, []);
 
   const handleContinueFromShowcase = useCallback(() => {
@@ -219,7 +224,12 @@ export default function App() {
         <IntroPage onEnter={handleEnterFromIntro} />
       )}
 
-      {/* STEP 2: INTERMEDIATE CREATOR IDENTITY SHOWCASE (Between Intro and Home) */}
+      {/* STEP 2: FULL-SCREEN DUAL-VIDEO INTRO GATE (12885.mp4 + 12904.mp4) */}
+      {entryStage === 'gate' && (
+        <IntroGate onEnter={handleEnterFromGate} />
+      )}
+
+      {/* STEP 3: CREATOR IDENTITY SHOWCASE (Between Intro Gate and Hero) */}
       {entryStage === 'showcase' && (
         <CreatorShowcase
           visitorName={visitorName}
@@ -227,7 +237,7 @@ export default function App() {
         />
       )}
 
-      {/* STEP 3: MAIN PORTFOLIO WEBSITE */}
+      {/* STEP 4: MAIN PORTFOLIO WEBSITE */}
       {entryStage === 'home' && (
         <motion.div
           id="portfolio-home-shell"

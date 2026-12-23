@@ -292,3 +292,42 @@ a,
     transform: translate3d(0, 0, 0) scale(1.03);
   }
 }
+
+/* ==========================================================
+   INTRO GATE HELD-POSE IDLE BREATHING LOOP (GPU ONLY)
+   ========================================================== */
+@keyframes introGunBreathe {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1.018) rotate(-0.35deg);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0) scale(1.044) rotate(0.35deg);
+  }
+}
+
+.intro-gun-breathe {
+  transform-origin: center center;
+  animation: introGunBreathe 5.4s ease-in-out infinite;
+}
+
+@keyframes introAuraPulse {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scale(0.985);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.035);
+  }
+}
+
+.intro-aura-pulse {
+  animation: introAuraPulse 4.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-gun-breathe,
+  .intro-aura-pulse {
+    animation: none;
+  }
+}
