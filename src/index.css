@@ -215,3 +215,80 @@ a,
   scrollbar-width: thin;
   scrollbar-color: rgba(56, 189, 248, 0.25) rgba(2, 6, 23, 0.4);
 }
+
+/* ==========================================================
+   GPU-COMPOSITED INTERACTIVE TAP RIPPLE RING
+   ========================================================== */
+@keyframes tapRippleExpand {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale(0.18);
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale(1.65);
+    opacity: 0;
+  }
+}
+
+.tap-ripple-ring {
+  position: fixed;
+  width: 68px;
+  height: 68px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(34, 211, 238, 0.65);
+  background: radial-gradient(
+    circle,
+    rgba(34, 211, 238, 0.2) 0%,
+    rgba(34, 211, 238, 0.06) 50%,
+    transparent 74%
+  );
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.28);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: tapRippleExpand 450ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tap-ripple-ring {
+    display: none;
+  }
+}
+
+/* ==========================================================
+   ALWAYS-ALIVE 3D HERO BACKGROUND AMBIENT FLOAT (GPU ONLY)
+   ========================================================== */
+@keyframes heroAmbient3D {
+  0% {
+    transform: translate3d(-5px, 3px, 0) scale(1.035) rotateX(0.9deg) rotateY(-1.2deg);
+  }
+  25% {
+    transform: translate3d(4px, -4px, 0) scale(1.055) rotateX(-0.7deg) rotateY(0.9deg);
+  }
+  50% {
+    transform: translate3d(6px, 2px, 0) scale(1.045) rotateX(0.6deg) rotateY(1.3deg);
+  }
+  75% {
+    transform: translate3d(-3px, -5px, 0) scale(1.06) rotateX(-1.0deg) rotateY(-0.8deg);
+  }
+  100% {
+    transform: translate3d(-5px, 3px, 0) scale(1.035) rotateX(0.9deg) rotateY(-1.2deg);
+  }
+}
+
+.hero-ambient-3d {
+  will-change: transform;
+  transform-origin: center center;
+  animation: heroAmbient3D 16s ease-in-out infinite;
+}
+
+.hero-ambient-3d-paused {
+  animation: none;
+  transform: translate3d(0, 0, 0) scale(1.03);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-ambient-3d {
+    animation: none;
+    transform: translate3d(0, 0, 0) scale(1.03);
+  }
+}

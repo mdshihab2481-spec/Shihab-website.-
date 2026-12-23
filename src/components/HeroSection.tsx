@@ -20,9 +20,14 @@ import { copyToClipboard } from '../utils/clipboardToast';
 const HERO_LIVE_STATUS = 'Online • Bangladesh';
 
 const HERO_CYCLING_ROLES = [
-  'App Developer',
-  'AI Creator',
-  'Digital Designer',
+  'Creative Developer',
+  'AI & Tech Explorer',
+  'Digital Creator',
+  'Future Innovator',
+  'Web & App Developer',
+  'Creative Thinker',
+  'Problem Solver',
+  'Always Learning, Always Building',
 ] as const;
 
 interface HeroSectionProps {
@@ -50,11 +55,11 @@ const HeroTypingRole = memo(function HeroTypingRole({
     let delay = 62;
 
     if (!isDeleting && charCount < currentRole.length) {
-      delay = 62;
+      delay = 58;
     } else if (!isDeleting && charCount === currentRole.length) {
-      delay = 1650;
+      delay = Math.min(2700, Math.max(1500, 1050 + currentRole.length * 46));
     } else if (isDeleting && charCount > 0) {
-      delay = 34;
+      delay = 30;
     } else if (isDeleting && charCount === 0) {
       delay = 220;
     }
@@ -80,16 +85,16 @@ const HeroTypingRole = memo(function HeroTypingRole({
   return (
     <div
       id="hero-typing-role"
-      className="min-h-[1.65rem] sm:min-h-[1.85rem] flex items-center gap-2 mb-3 font-mono text-xs sm:text-sm md:text-[15px] tracking-wide text-cyan-300/95"
+      className="min-h-[1.65rem] sm:min-h-[1.85rem] flex items-center gap-2 mb-3 font-mono text-[11px] sm:text-sm md:text-[15px] tracking-wide text-cyan-300/95 overflow-hidden"
       aria-live="off"
     >
-      <span className="text-emerald-400/90 select-none" aria-hidden="true">
+      <span className="text-emerald-400/90 select-none shrink-0" aria-hidden="true">
         &gt;_
       </span>
-      <span className="inline-flex items-center leading-6">
-        <span>{currentText || '\u200B'}</span>
+      <span className="inline-flex items-center leading-6 whitespace-nowrap min-w-0">
+        <span className="truncate">{currentText || '\u200B'}</span>
         <span
-          className="inline-block w-[2px] h-[1.05em] bg-cyan-400 ml-1 animate-cursor-blink shadow-[0_0_8px_rgba(34,211,238,0.85)]"
+          className="inline-block shrink-0 w-[2px] h-[1.05em] bg-cyan-400 ml-1 animate-cursor-blink shadow-[0_0_8px_rgba(34,211,238,0.85)]"
           aria-hidden="true"
         />
       </span>

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { BackgroundVideo } from './components/BackgroundVideo';
+import { HeroHudBackground } from './components/HeroHudBackground';
+import { HeroFloatingHudText } from './components/HeroFloatingHudText';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { ConnectModal } from './components/ConnectModal';
@@ -18,6 +19,7 @@ import { SoundToggleButton } from './components/SoundToggleButton';
 import { playClickSound, playTransitionSound } from './utils/uiSound';
 import { motion } from 'motion/react';
 import { ToastViewport } from './components/ToastViewport';
+import { InteractiveEffectsOverlay } from './components/InteractiveEffectsOverlay';
 
 type EntryStage = 'intro' | 'showcase' | 'home';
 
@@ -234,8 +236,11 @@ export default function App() {
           transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
           className="relative w-full min-h-screen min-h-[100dvh]"
         >
-          {/* Full-Screen Interactive Scrubbable Hero Video Background (pauses scrubbing when sub-page open) */}
-          <BackgroundVideo isActive={activePortfolioPage === 'home' && !isSocialsModalOpen} />
+          {/* Full-Bleed Cyber-HUD Spider-Man Artwork with Gyroscope & Pointer 3D Parallax */}
+          <HeroHudBackground isActive={activePortfolioPage === 'home' && !isSocialsModalOpen} />
+
+          {/* Interactive Floating 3D HUD Text Particles Emerging from Background */}
+          <HeroFloatingHudText isActive={activePortfolioPage === 'home' && !isSocialsModalOpen} />
 
           {/* Navigation Bar */}
           <Navbar
@@ -324,6 +329,9 @@ export default function App() {
           )}
         </motion.div>
       )}
+
+      {/* Non-blocking Interactive Tap Ripple & Desktop Cursor Glow */}
+      <InteractiveEffectsOverlay />
 
       {/* Global Glassmorphic Clipboard Toast Notification */}
       <ToastViewport />
