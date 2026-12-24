@@ -81,7 +81,7 @@ export function CreatorShowcase({ visitorName, onNext }: CreatorShowcaseProps) {
 
       {/* Main Responsive Container: Vertical Stack on Mobile, Asymmetric 2-Column Grid on Desktop */}
       <div className="w-full max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 py-8 sm:py-12 my-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-8 sm:gap-10 lg:gap-14">
-        {/* PORTRAIT COLUMN (Pixel-Faithful Original Photo inside Sleek Dark Glass Frame) */}
+        {/* PORTRAIT COLUMN (Interactive 9:16 Drone Particle Portrait inside Sleek Dark Glass Frame) */}
         <motion.div
           id="creator-showcase-portrait-wrap"
           initial={{ opacity: 0, y: 12, scale: 0.985 }}
@@ -101,14 +101,14 @@ export function CreatorShowcase({ visitorName, onNext }: CreatorShowcaseProps) {
 
           {/* Sleek Dark Glassmorphic Frame with Cyan/Blue Outer Border Glow */}
           <div className="relative p-2.5 sm:p-3.5 rounded-3xl bg-slate-950/80 sm:backdrop-blur-xl border border-cyan-400/35 shadow-[0_0_36px_rgba(6,182,212,0.2),0_0_72px_rgba(37,99,235,0.12)] inline-flex items-center justify-center max-w-full">
-            <img
-              id="creator-showcase-portrait"
-              src="/shihab-portrait.png"
-              alt="MD Shihab portrait"
-              className="block w-auto max-w-full h-auto max-h-[48vh] sm:max-h-[58vh] lg:max-h-[65vh] object-contain rounded-2xl"
-              decoding="async"
-              fetchPriority="high"
-            />
+            <div className="relative w-auto h-[52vh] sm:h-[60vh] lg:h-[68vh] max-h-[680px] max-w-[calc(100vw-4rem)] aspect-[9/16] rounded-2xl overflow-hidden bg-black">
+              <iframe
+                id="creator-showcase-portrait"
+                src="/assets/aistudio/Drone_Particle_Portrait_SHIHAB_9_16_59b6d4c9.html"
+                title="MD SHIHAB Drone Particle Portrait"
+                className="w-full h-full border-0 block bg-black"
+              />
+            </div>
           </div>
         </motion.div>
 
