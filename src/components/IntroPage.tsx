@@ -112,6 +112,7 @@ export function IntroPage({ onEnter }: IntroPageProps) {
     const formattedName = trimmed.toUpperCase();
 
     try {
+      localStorage.setItem('visitorName', formattedName);
       localStorage.setItem('shihab_visitor_name', formattedName);
       localStorage.setItem('shihab_intro_seen', 'true');
     } catch {

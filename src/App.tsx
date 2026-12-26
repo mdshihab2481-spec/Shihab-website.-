@@ -22,13 +22,27 @@ import { motion } from 'motion/react';
 import { ToastViewport } from './components/ToastViewport';
 import { InteractiveEffectsOverlay } from './components/InteractiveEffectsOverlay';
 
-type EntryStage = 'intro' | 'gate' | 'showcase' | 'home';
+type EntryStage = 'intro' | 'otp' | 'gate' | 'showcase' | 'home';
 
 export default function App() {
-  const [entryStage, setEntryStage] = useState<EntryStage>('intro');
+  const [entryStage, setEntryStage] = useState<EntryStage>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('otp') === 'verified') {
+        return 'gate';
+      }
+    } catch {
+      // ignore
+    }
+    return 'intro';
+  });
   const [visitorName, setVisitorName] = useState(() => {
     try {
-      return localStorage.getItem('shihab_visitor_name') || '';
+      return (
+        localStorage.getItem('visitorName') ||
+        localStorage.getItem('shihab_visitor_name') ||
+        ''
+      );
     } catch {
       return '';
     }
@@ -73,9 +87,45 @@ export default function App() {
     };
   }, []);
 
+  // Clean ?otp=verified query param after standalone redirect
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('otp') === 'verified') {
+        params.delete('otp');
+        const nextSearch = params.toString();
+        window.history.replaceState(
+          null,
+          '',
+          window.location.pathname + (nextSearch ? `?${nextSearch}` : '') + window.location.hash
+        );
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  // Advance to existing post-OTP flow when OtpKey posts verification success
+  useEffect(() => {
+    if (entryStage !== 'otp') return;
+    const handleOtpMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      if (event.data && event.data.type === 'otp-verified') {
+        setEntryStage('gate');
+      }
+    };
+    window.addEventListener('message', handleOtpMessage);
+    return () => window.removeEventListener('message', handleOtpMessage);
+  }, [entryStage]);
+
   const handleEnterFromIntro = useCallback((enteredName: string) => {
     setVisitorName(enteredName);
-    setEntryStage('gate');
+    try {
+      localStorage.setItem('visitorName', enteredName);
+    } catch {
+      // ignore
+    }
+    setEntryStage('otp');
     if (window.location.hash === '#intro') {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
     }
@@ -224,7 +274,24 @@ export default function App() {
         <IntroPage onEnter={handleEnterFromIntro} />
       )}
 
-      {/* STEP 2: FULL-SCREEN DUAL-VIDEO INTRO GATE (12885.mp4 + 12904.mp4) */}
+      {/* STEP 2: OTP KEY VERIFICATION (Intact attached OtpKey.html) */}
+      {entryStage === 'otp' && (
+        <div
+          id="otp-key-container"
+          className="fixed inset-0 z-50 w-full h-full min-h-[100dvh] bg-[#04101f]"
+        >
+          <iframe
+            id="otp-key-frame"
+            src={`/assets/aistudio/OtpKey_e789dc95.html${
+              visitorName ? `?name=${encodeURIComponent(visitorName)}` : ''
+            }`}
+            title="OtpKey Verification"
+            className="w-full h-full border-0 block bg-[#04101f]"
+          />
+        </div>
+      )}
+
+      {/* STEP 3: FULL-SCREEN DUAL-VIDEO INTRO GATE (12885.mp4 + 12904.mp4) */}
       {entryStage === 'gate' && (
         <IntroGate onEnter={handleEnterFromGate} />
       )}
